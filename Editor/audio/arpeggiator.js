@@ -1,141 +1,150 @@
-//setup music functionality
-Tone.Transport.bpm.value = 120;
+import { createEffect } from './effector.js';
+import { moods } from '../data/moods-chords.js';
 
-const arps = [];
+const instruments = {
+    polySynth: () => new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' } }),
+    monoSynth: () => new Tone.MonoSynth(),
+    amsynth: () => new Tone.AMSynth(),
+    fmsynth: () => new Tone.FMSynth({ modulationIndex: 3 }),
+    membraneSynth: () => new Tone.MembraneSynth({ octaves: 2 }),
+    metalSynth: () => new Tone.MetalSynth(),
+    duoSynth: () => new Tone.DuoSynth({ volume: -4 }),
+    pluckSynth: () => new Tone.PluckSynth({ volume: 4 }),
+};
 
-export function addArp(arp) {
-  if(getCurrentEighthNote() >= 7) {
-    arp.startBeat = 1;
-  }
-  else {
-    arp.startBeat = getCurrentEighthNote() + 1;
-  }
+export const synthNames = Object.keys(instruments);
+export const steps = 8;
+const arps = new Set();
+let master;
+let nextStep = 0;
+let playing = false;
+let generation = 0;
+let bpm = 120;
 
-  arp.synth = getSynthByName(arp.synthName);
-  arp.synth.volume.value = -30; // Set initial volume
-  arps.push(arp);
+// Use an absolute mapping so repeated resizing and instrument swaps don't accumulate gain.
+export function volumeFor(size) {
+    return -36 + 24 * size;
 }
 
-export function deleteArp(arpId) {
-  console.log("Deleting Arp with id: " + arpId);
-  //loop through arp array and remove the arp with the matching id
-  for (let i = 0; i < arps.length; i++) {
-    if (arps[i].id === arpId) {
-      arps.splice(i, 1);
-      break;
+export function addArp(object) {
+    const chord = moods[object.mood][object.chordName];
+    const arp = {
+        synthName: object.synthName,
+        notes: chord.chordIntervalsSemiTones.map(interval =>
+            Tone.Frequency(chord.rootNote).transpose(interval).toFrequency()),
+        size: 0.5,
+        startStep: nextStep,
+        dragging: false,
+    };
+    arps.add(arp);
+    return arp;
+}
+
+function connect(arp) {
+    arp.synth = instruments[arp.synthName]();
+    arp.output = new Tone.Volume(volumeFor(arp.size)).connect(master);
+    if (arp.effect) {
+        arp.insert = createEffect(arp.effect);
+        arp.synth.chain(arp.insert, arp.output);
+    } else {
+        arp.synth.connect(arp.output);
     }
-  }
 }
 
-export function getArp(arpId) {
-  //get the arp with the matching id
-  for (let i = 0; i < arps.length; i++) {
-    if (arps[i].id === arpId) {
-      return arps[i];
+function disconnect(arp) {
+    arp.output?.dispose();
+    arp.insert?.dispose();
+    arp.synth?.dispose();
+    arp.output = arp.insert = arp.synth = undefined;
+}
+
+export function deleteArp(arp) {
+    arps.delete(arp);
+    disconnect(arp);
+}
+
+export function moveArp(arp, effect, retime) {
+    if (effect !== arp.effect) {
+        disconnect(arp);
+        arp.effect = effect;
     }
-  }
-}
-
-export function start(){
-  console.log("Starting Tone");
-  Tone.Transport.start();
-  loop.start();
-}
-
-export function stop(){
-  Tone.Transport.stop();
-} 
-
-//This is the loop fires on a 8n interval
-var loop = new Tone.Loop( (time) => {
-  document.getElementById("start-button").innerHTML = getCurrentEighthNote();
-
-    arps.forEach((arp) => {  
-      if(arp.startBeat === getCurrentEighthNote()){
-        arp.intervals.forEach((interval, index) => {
-          if(index === 0){
-            arp.synth.triggerAttackRelease(Tone.Frequency(arp.rootNote), "2n", time);
-          }
-          else {
-            arp.synth.triggerAttackRelease(Tone.Frequency(arp.rootNote).transpose(interval), "8n", time + Tone.Time("8n") * index); 
-          }
-        });
-      }
-  });
-  //wrap the loop
-  if(loopIndex < 7){
-    loopIndex++;
-  } else {
-    loopIndex = 0;
-  }
-}, "8n").start(0);
-
-var loopIndex = 0;
-function getCurrentEighthNote() {
-  return loopIndex;
-}
-
-export function adjustVolume(arpId, volume) {
-  //get the arp with the matching id
-  for (let i = 0; i < arps.length; i++) {    
-    if (arps[i].id === arpId) {
-      if (arps[i].synth.volume.value + volume > 0) {
-        arps[i].synth.volume.value = 0;
-      } else if (arps[i].synth.volume.value + volume < -120) {
-        arps[i].synth.volume.value = -120
-      } else {
-        arps[i].synth.volume.value += volume;
-      }
-
-      break;
+    arp.dragging = false;
+    if (retime) arp.startStep = nextStep;
+    if (playing && !arp.synth) connect(arp);
+    if (arp.output?.mute) {
+        arp.output.mute = false;
+        arp.output.volume.value = volumeFor(arp.size);
     }
-  }
 }
 
-export function nextSynth(arpId) {
-  //get the arp with the matching id
-  for (let i = 0; i < arps.length; i++) {
-    if (arps[i].id === arpId) {
-      arps[i].synth.dispose();
-      console.log("Switching synth to: " + getNextSynthName(arps[i].synthName) + " from " + arps[i].synthName);
-      arps[i].synth = getSynthByName(getNextSynthName(arps[i].synthName));
-      arps[i].synthName = getNextSynthName(arps[i].synthName);
-      break;
+export function beginMove(arp) {
+    arp.dragging = true;
+    if (arp.output) arp.output.mute = true;
+}
+
+export function setSize(arp, size) {
+    arp.size = Math.min(1, Math.max(0.2, size));
+    if (arp.output && !arp.dragging) arp.output.volume.rampTo(volumeFor(arp.size), 0.03);
+}
+
+export function setSynth(arp, name) {
+    disconnect(arp);
+    arp.synthName = name;
+    if (playing && !arp.dragging) connect(arp);
+}
+
+export function setTempo(value) {
+    bpm = value;
+    Tone.getTransport().bpm.value = bpm;
+    for (const arp of arps) {
+        if (arp.effect === 'delay' && arp.insert) arp.insert.delayTime.rampTo('8n', 0.05);
     }
-  }
 }
 
-const synthNames = ["polySynth", "monoSynth", "amsynth", "fmsynth", "membraneSynth", "metalSynth", "duoSynth", "pluckSynth"]; 
-function getSynthByName(synthName) {
-  //switch based on name, returning a tone.js instrument (excluding sampler).  Default is a PolySynth.
-  switch(synthName) {
-    case "polySynth":
-      return new Tone.PolySynth(Tone.Synth).toDestination();
-    case "monoSynth":
-      return new Tone.MonoSynth().toDestination();
-    case "amsynth":
-      return new Tone.AMSynth().toDestination();
-    case "fmsynth":
-      return new Tone.FMSynth().toDestination();
-    case "membraneSynth":
-      return new Tone.MembraneSynth().toDestination();
-    case "metalSynth":
-      return new Tone.MetalSynth().toDestination();
-    case "duoSynth":
-      return new Tone.DuoSynth().toDestination();
-    case "pluckSynth":
-      return new Tone.PluckSynth().toDestination();
-    default:
-      return new Tone.PolySynth(Tone.Synth).toDestination();
-  }
+export function noteAt(arp, step) {
+    return arp.notes[(step - arp.startStep + steps) % steps];
 }
 
-function getNextSynthName(synthName) {
-  //get the name of the next synth in the synthNames array, wrapping around if needed
-  let index = synthNames.indexOf(synthName);
-  if(index === synthNames.length - 1){
-    return synthNames[0];
-  } else {
-    return synthNames[index + 1];
-  }
+// Schedule one eighth at a time. Moving an object can then retime it without
+// leaving a bar of previously scheduled notes behind.
+function tick(time) {
+    if (!playing) return;
+    const step = nextStep;
+    nextStep = (step + 1) % steps;
+    for (const arp of arps) {
+        const note = noteAt(arp, step);
+        if (arp.dragging || note === undefined) continue;
+        arp.synth.triggerAttackRelease(note, '8n', time);
+    }
+    const current = generation;
+    Tone.getDraw().schedule(() => {
+        if (generation === current) onStep(step);
+    }, time);
+}
+
+let onStep;
+export async function start(drawStep) {
+    const current = ++generation;
+    await Tone.start();
+    if (generation !== current || playing) return;
+    onStep = drawStep;
+    const transport = Tone.getTransport();
+    if (!master) {
+        master = new Tone.Limiter(-3).toDestination();
+        transport.scheduleRepeat(tick, '8n');
+    }
+    transport.bpm.value = bpm;
+    for (const arp of arps) {
+        if (!arp.dragging) connect(arp);
+    }
+    playing = true;
+    transport.start();
+}
+
+export function stop(reset = false) {
+    generation++;
+    playing = false;
+    if (master) Tone.getTransport().stop();
+    if (reset) nextStep = 0;
+    for (const arp of arps) disconnect(arp);
 }

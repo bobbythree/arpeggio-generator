@@ -3,126 +3,126 @@ export const arpObjects = {
         "image": "./images/happy/happy-sun.png",
         "mood": "happy",
         "chordName": "Cmajor9",
-        "synthName" : "polySynth"
+        "synthName": "fmsynth"
     },
     "fish": {
         "image": "./images/happy/happy-fish.png",
         "mood": "happy",
         "chordName": "Gmajor",
-        "synthName" : "polySynth"
+        "synthName": "pluckSynth"
     },
     "rock": {
         "image": "./images/happy/happy-rock.png",
         "mood": "happy",
         "chordName": "Cmajor",
-        "synthName" : "polySynth"
+        "synthName": "polySynth"
     },
     "pier": {
         "image": "./images/happy/happy-pier.png",
         "mood": "happy",
         "chordName": "C5",
-        "synthName" : "polySynth"
+        "synthName": "monoSynth"
     },
     "cloud-02": {
         "image": "./images/sad/sad-cloud.png",
         "mood": "sad",
         "chordName": "COctave",
-        "synthName" : "polySynth"
+        "synthName": "polySynth"
     },
     "cloud-03": {
         "image": "./images/sad/sad-cloud-02.png",
         "mood": "sad",
         "chordName": "C5",
-        "synthName" : "polySynth"
+        "synthName": "amsynth"
     },
     "birds": {
         "image": "./images/sad/sad-birds.png",
         "mood": "sad",
         "chordName": "Cminor",
-        "synthName" : "polySynth"
+        "synthName": "pluckSynth"
     },
     "lightning": {
         "image": "./images/sad/sad-lightning.png",
         "mood": "sad",
         "chordName": "Cminor9",
-        "synthName" : "polySynth"
+        "synthName": "fmsynth"
     },
     "man": {
         "image": "./images/angry/angry-man.png",
         "mood": "angry",
         "chordName": "COctave",
-        "synthName" : "polySynth"
+        "synthName": "membraneSynth"
     },
     "face": {
         "image": "./images/angry/angry-face.png",
         "mood": "angry",
         "chordName": "C5",
-        "synthName" : "polySynth"
+        "synthName": "monoSynth"
     },
     "swear": {
         "image": "./images/angry/angry-swear.png",
         "mood": "angry",
         "chordName": "CminorMajor7",
-        "synthName" : "polySynth"
+        "synthName": "duoSynth"
     },
     "kid": {
         "image": "./images/nostalgic/nostalgic-kid.png",
         "mood": "nostalgic",
         "chordName": "Cmajor7",
-        "synthName" : "polySynth"
+        "synthName": "amsynth"
     },
     "swing": {
         "image": "./images/nostalgic/nostalgic-swing.png",
         "mood": "nostalgic",
         "chordName": "Csus2",
-        "synthName" : "polySynth"
+        "synthName": "pluckSynth"
     },
     "tree-02": {
         "image": "./images/nostalgic/nostalgic-tree.png",
         "mood": "nostalgic",
         "chordName": "C5",
-        "synthName" : "polySynth"
+        "synthName": "polySynth"
     },
     "baphomet": {
         "image": "./images/spooky/spooky-baphomet.png",
         "mood": "spooky",
         "chordName": "COctave",
-        "synthName" : "polySynth"
+        "synthName": "monoSynth"
     },
     "skull": {
         "image": "./images/spooky/spooky-skull.png",
         "mood": "spooky",
         "chordName": "CWholetoneArp",
-        "synthName" : "polySynth"
+        "synthName": "fmsynth"
     },
     "ouroboros": {
         "image": "./images/spooky/spooky-ouroboros.png",
         "mood": "spooky",
         "chordName": "CWholetoneAscending",
-        "synthName" : "polySynth"
+        "synthName": "amsynth"
     },
     "crystal": {
         "image": "./images/serene/serene-crystal.png",
         "mood": "serene",
         "chordName": "C7sus4",
-        "synthName" : "polySynth"
+        "synthName": "fmsynth"
     },
     "lotus": {
         "image": "./images/serene/serene-lotus.png",
         "mood": "serene",
         "chordName": "Csus4",
-        "synthName" : "polySynth"
+        "synthName": "polySynth"
     },
     "buddha": {
         "image": "./images/serene/serene-buddha.png",
         "mood": "serene",
         "chordName": "F5",
-        "synthName" : "polySynth"
+        "synthName": "pluckSynth"
     },
     "om": {
         "image": "./images/serene/serene-om.png",
         "mood": "serene",
         "chordName": "COctave",
-        "synthName" : "polySynth"
+        "synthName": "amsynth"
     }
 };
