@@ -18,6 +18,17 @@ async page => {
         const actual = await page.textContent('#selection');
         check(await page.isVisible('#controls') && actual === expected, `Expected ${expected}, got ${actual}`);
     };
+    const checkEmber = async () => {
+        const icon = page.locator('[data-name=ember] img');
+        await icon.evaluate(img => img.decode());
+        const box = await icon.boundingBox();
+        const { width, height } = page.viewportSize();
+        check(box && box.width > 24 && box.height > 24 && box.x >= 0 && box.y >= 0 &&
+            box.x + box.width <= width && box.y + box.height <= height, 'Ember icon clipped');
+        await drag(await center(icon), await center('canvas'));
+        await selection('Ember · Dry');
+        await page.click('#clear');
+    };
 
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -25,6 +36,21 @@ async page => {
     await drag(await center('[data-name=sun]'), [400, 335]);
     await drag(await center('[data-name=fish]'), [640, 335]);
     await selection('Fish · Dry');
+    await page.locator('#help').press('Enter');
+    check(await page.isVisible('#guide') && await page.locator('#guide button').evaluate(el =>
+        el === document.activeElement), 'Help did not take focus');
+    await page.keyboard.press('Delete');
+    await page.keyboard.press('d');
+    await page.keyboard.press('Escape');
+    check(await page.isHidden('#guide') && await page.getAttribute('#zones', 'aria-pressed') === 'true' &&
+        await page.locator('#help').evaluate(el => el === document.activeElement), 'Help leaked shortcuts or focus');
+    await selection('Fish · Dry');
+    await page.keyboard.press('?');
+    await page.click('#guide button');
+    check(await page.isHidden('#guide'), 'Close help failed');
+    await page.click('#help');
+    await page.mouse.click(5, 5);
+    check(await page.isHidden('#guide'), 'Help backdrop failed to dismiss');
     await drag([400, 335], [950, 335]);
     await selection('Sun · Dry');
     await page.mouse.click(640, 335);
@@ -73,10 +99,12 @@ async page => {
         await page.selectOption('#scene-selector', mood);
         check(await page.locator('#chords span').count() === 4, 'Missing chord progression');
         check(await page.locator('#sounds button').count() === 4, 'Missing part');
+        if (mood === 'angry') await checkEmber();
         await page.click('#arrange');
         await page.waitForFunction(() => document.querySelector('#chords span.current'));
-        check(await page.locator('#sounds img').evaluateAll(images => images.every(img => img.naturalWidth)),
-            'Part artwork failed to load');
+        check(await page.locator('#sounds img').evaluateAll(images => images.length === 4 &&
+            images.every(img => img.naturalWidth && img.currentSrc.includes('/prints/'))),
+            `Missing paper artwork for ${mood}`);
         check(await page.evaluate(() => Number(document.querySelector('#bpm').textContent) ===
             Math.round(Tone.getTransport().bpm.value)), 'Displayed tempo differs from audio');
         await page.waitForFunction(() => document.querySelector('#chords span:nth-child(2).current'));
@@ -125,6 +153,17 @@ async page => {
     await page.click('#clear');
     await page.emulateMedia({ reducedMotion: null });
     await page.evaluate(() => window.probe.dispose());
+
+    // Simulate a missing print on a fresh visit, before the tray has cached Ember.
+    await page.route('**/prints/ember.webp', route => route.abort());
+    await page.reload();
+    await page.selectOption('#scene-selector', 'angry');
+    await page.waitForFunction(() => {
+        const icon = document.querySelector('[data-name=ember] img');
+        return icon?.src.endsWith('/angry/ember.webp') && icon.naturalWidth > 0;
+    });
+    await checkEmber();
+    await page.unroute('**/prints/ember.webp');
     check(!errors.length, errors.join('\n'));
     return 'Editor checks passed';
 }

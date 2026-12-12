@@ -1,66 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1400 600" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <defs>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#499af1"/><stop offset=".6" stop-color="#78dcff"/><stop offset="1" stop-color="#fff2bb"/>
-    </linearGradient>
-    <linearGradient id="sea" x2="0" y2="1">
-      <stop stop-color="#269acd"/><stop offset=".24" stop-color="#35d6d6"/><stop offset="1" stop-color="#1070b9"/>
-    </linearGradient>
-    <linearGradient id="foam" x2="0" y2="1">
-      <stop stop-color="#fffdf5"/><stop offset="1" stop-color="#d2f6ff"/>
-    </linearGradient>
-    <g id="cloud">
-      <path fill="url(#foam) #ecfbff" d="M0 79Q8 61 40 64Q42 30 83 37C99 -17 171 -7 175 44Q212 32 224 63Q259 60 270 79Q120 91 0 79Z"/>
-      <path fill="#fff" opacity=".7" d="M70 92Q150 86 299 90Q244 97 70 92"/>
+    <path id="swoop" d="M0 0Q30-6 53 15Q72-9 115-13Q67 5 54 33Q34 11 0 0" fill="#191921"/>
+    <g id="fan">
+      <path fill="#1e1c22" d="M-13 191Q13 74 0 0Q34 80 5 193Z"/>
+      <path fill="#103f43" d="M0 8Q-94-71-161 2L-42-10-63 1-20-1-7 12Q-133-16-126 101L-80 62-73 38-74 58ZM-4 8Q-90 9-60 113L-45 98-35 50-32 73Z"/>
+      <path fill="#1b2021" d="M-8 15Q8-94 136-58L85-44 58-54 71-40 28-23ZM0 8Q90-45 143 59L82 36 66 18 70 35ZM0 6Q105 5 92 104L46 73 45 44 38 63Z"/>
+      <path fill="#167868" d="M-7 12Q-6-119-91-104L-61-70-48-69-53-59Z"/>
     </g>
-    <g id="bird" fill="none" stroke="#215684" stroke-width="3" stroke-linecap="round">
-      <path d="M0 0Q12 1 17 11Q26 0 38 2"/>
-    </g>
-    <g id="isle">
-      <path fill="#268a95" d="M0 36Q44 24 70 26Q85 -4 104 16Q116 3 131 18Q149 -4 169 25L223 36Z"/>
-      <path fill="#48bfa0" d="M25 36Q44 12 66 27Q71 14 87 25Q94 5 112 29Q134 17 148 32L225 36Z"/>
-      <path fill="#ffdd94" d="M0 36Q120 25 245 36L198 39H0Z"/>
-    </g>
-    <g id="palm">
-      <path d="M-8 0Q6 -80 53 -133Q16 -74 9 0" fill="#285266"/>
-      <path fill="#157678" d="M50 -127Q0 -117 -34 -73Q-28 -125 29 -133Q-20 -147 -54 -125Q-6 -178 44 -145Q40 -182 7 -210Q61 -197 60 -151Q90 -198 148 -172Q104 -175 74 -138Q142 -154 166 -102Q107 -133 78 -121Q114 -105 112 -61Q90 -97 50 -127"/>
-      <path fill="#31ab87" d="M48 -137Q1 -157 -54 -125Q-6 -178 48 -137M60 -142Q90 -198 148 -172Q104 -180 60 -142M65 -127Q128 -163 166 -102Q130 -134 65 -127"/>
-    </g>
-    <g id="wavelets">
-      <path fill="#c3fff6" opacity=".57" d="M8 20Q44 15 132 20Q76 24 8 20M146 15L199 13L185 17ZM205 54Q249 49 305 54Q246 58 205 54M30 63L79 61L64 65Z"/>
-      <path fill="#125ead" opacity=".19" d="M65 42Q154 33 218 42Q143 49 65 42M264 28L310 30L287 34Z"/>
-    </g>
-    <g id="row">
-      <use href="#wavelets"/><use href="#wavelets" x="315"/><use href="#wavelets" x="630"/>
-      <use href="#wavelets" x="945"/><use href="#wavelets" x="1260"/>
+    <g id="foam">
+      <path fill="none" stroke="#f8edca" stroke-width="4" d="M0 0q42 29 85-3q33 29 76 0q31 23 68-5"/>
+      <path fill="#f8edca" d="M16 28l132-4-24 6Z"/>
     </g>
   </defs>
-  <path fill="url(#sky)" d="M0 0H1400V400H0Z"/>
-  <symbol id="cumulus" viewBox="-20 -33 340 140">
-    <use xlink:href="#cloud"/>
+  <svg viewBox="0 0 1400 600" preserveAspectRatio="none">
+    <path fill="#91d6cb" d="M0 0H1400V600H0Z"/>
+    <path fill="#b3e1cd" d="M0 147L346 232 578 230 1176 84 1400 58V419H0Z"/>
+    <path fill="#fce7b4" d="M0 271L372 320 671 265 812 259 1400 137V444H0Z"/>
+  </svg>
+  <svg x="44%" y="11%" width="33%" height="69%" viewBox="0 0 300 300" overflow="visible">
+    <circle cx="149" cy="155" r="136" fill="#ffc32a"/>
+    <path fill="#ff6031" d="M28 168Q31 52 144 34Q250 25 276 142L274 183 40 229Z"/>
+    <path fill="#f93f22" d="M33 148L274 125Q302 236 191 272Q43 289 33 148"/>
+  </svg>
+  <svg viewBox="0 0 1400 600" preserveAspectRatio="none">
+    <use href="#swoop" transform="translate(547 88)rotate(-7)scale(.8)"/>
+    <use href="#swoop" transform="translate(640 148)rotate(9)scale(.51)"/>
+    <use href="#swoop" transform="translate(514 167)rotate(6)scale(.42)"/>
+    <path fill="#ea7c60" d="M197 398L616 315 732 351 1082 275 1318 374V403Z"/>
+    <path fill="#144db0" d="M0 218L235 284 458 371 555 367 705 401H0ZM712 400L1210 264 1400 236V400Z"/>
+    <path fill="#248e8c" d="M0 299L292 275 246 303 651 399H0ZM875 407L1116 353 1393 281 1400 409Z"/>
+    <path fill="#143b4c" d="M0 287L189 337 224 354 457 396H0ZM1065 399L1192 343 1270 332 1400 283V404Z"/>
+    <path fill="#1538a5" d="M0 396H1400V600H0Z"/>
+    <path fill="#21b7ab" d="M0 396H1400V498L835 453 567 479 0 462Z"/>
+    <path fill="#ffb31c" d="M0 397L469 393 1032 397 1400 394 1400 400 500 402Z"/>
+    <use href="#fan" transform="translate(114 243) rotate(7) scale(.87)"/>
+    <use href="#fan" transform="translate(1291 272)rotate(-8)scale(-.66 .66)"/>
+    <path fill="#191921" d="M0 356L136 380 266 409 0 414ZM1046 419L1294 371 1400 372 1400 417Z"/>
+    <path fill="#ffbc24" d="M0 404L128 399 322 411 0 422ZM1054 420L1400 407V423Z"/>
+  </svg>
+  <symbol id="cumulus" viewBox="0 0 380 152">
+    <path fill="#2e93a0" d="M22 125Q49 77 111 94Q128 43 183 50Q231 55 232 102Q265 63 307 79Q332 85 339 119Z"/>
+    <path fill="#fff3d8" d="M3 116Q12 56 98 81C132 4 236 17 235 88Q321 41 354 104Z"/>
+    <path fill="#ffd340" d="M95 114Q154 59 209 111Z"/>
+    <path fill="#1c2223" d="M119 127L366 113 334 123Z"/>
   </symbol>
-  <symbol id="cloudbank" viewBox="-24 -33 340 140">
-    <use xlink:href="#cloud" transform="translate(300 0) scale(-1 1)"/>
-    <use xlink:href="#cloud" transform="translate(-5 42) scale(.54)"/>
+  <symbol id="cloudbank" viewBox="0 0 380 152">
+    <path fill="#0a8583" d="M33 110Q77 56 157 92Q213 10 275 80Q337 64 361 106Z"/>
+    <path fill="#fff4d6" d="M15 101Q32 69 91 75Q125 40 173 69Q220-1 289 70Q350 62 376 94Z"/>
+    <path fill="#ffaf9a" d="M156 99Q185 60 223 64Q265 67 278 97Z"/>
+    <path fill="#fff2d5" d="M4 139Q58 74 147 135ZM161 132L325 119 279 135Z"/>
+    <path fill="#1b1b1a" d="M1 110L213 107 103 115Z"/>
   </symbol>
-  <symbol overflow="visible" id="waves" viewBox="0 0 1400 204" preserveAspectRatio="none">
-    <use href="#row" x="-35"/><use href="#row" x="-89" y="73"/><use href="#row" x="-16" y="146"/>
+  <symbol id="waves" viewBox="0 0 1400 204" preserveAspectRatio="none" overflow="visible">
+    <path fill="#12778e" d="M-50 53Q90 145 197 58Q319 150 431 61Q574 153 701 72Q791 145 931 64Q1084 144 1194 62Q1327 155 1450 65V229H-50Z"/>
+    <path fill="#153bb0" d="M-55 113Q78 207 229 109Q374 192 505 107Q691 216 783 105Q1005 189 1081 101Q1245 180 1444 98V236H-55Z"/>
+    <path fill="#202344" d="M-50 204L157 165Q326 228 412 154Q568 221 738 160Q898 232 1023 170Q1195 211 1266 166L1450 204V220H-50Z"/>
+    <use href="#foam" x="86" y="46"/><use href="#foam" x="461" y="120"/><use href="#foam" x="1040" y="70"/>
+    <use href="#foam" transform="translate(831 31)scale(.68)"/><use href="#foam" transform="translate(20 161)scale(.64)"/>
+    <path fill="#ffc223" d="M306 105L459 93 403 105ZM1053 142L1208 136 1125 146ZM782 68L895 63 822 73Z"/>
   </symbol>
-  <use xlink:href="#cloud" transform="translate(445 233) scale(.55)" opacity=".8"/>
-  <use xlink:href="#cloud" transform="translate(1280 221) scale(.94)"/>
-  <use xlink:href="#cloud" transform="translate(-112 177) scale(.8)"/>
-  <use xlink:href="#bird" transform="translate(706 131) rotate(-11)"/>
-  <use xlink:href="#bird" transform="translate(765 107) scale(.7) rotate(13)"/>
-  <use xlink:href="#bird" transform="translate(756 154) scale(.47)"/>
-  <path fill="#a2dee0" d="M0 350L209 310Q281 321 358 359L490 339L678 385L816 371Q950 313 1014 334L1193 298L1400 330V400H0Z"/>
-  <path fill="#67c4d2" d="M0 306Q161 263 295 354L381 350L570 396H0ZM864 396L1012 361L1106 369Q1267 259 1400 311V399Z"/>
-  <path fill="#3aa1b9" d="M0 334Q141 310 345 396H0ZM1014 396Q1160 373 1234 331L1400 330V398Z"/>
-  <path fill="url(#sea)" d="M0 396H1400V600H0Z"/>
-  <path fill="#a5ffff" opacity=".5" d="M0 397Q617 405 1400 397V402L657 411L0 401Z"/>
-  <use xlink:href="#isle" transform="translate(865 377) scale(.6)"/>
-  <use xlink:href="#palm" transform="translate(90 390) scale(.83)"/>
-  <use xlink:href="#palm" transform="translate(52 392) scale(-.59 .59)"/>
-  <use xlink:href="#isle" transform="translate(-104 340) scale(1.6)"/>
-  <use xlink:href="#palm" transform="translate(1323 392) scale(-.56 .56)"/>
-  <use xlink:href="#isle" transform="translate(1430 351) scale(-1.27 1.27)"/>
 </svg>
