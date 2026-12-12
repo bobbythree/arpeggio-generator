@@ -7,15 +7,30 @@ import { effectAt, scenes } from '../Editor/data/scenes.js';
 import { enableDrag } from '../Editor/utils/drag.js';
 import * as audio from '../Editor/audio/arpeggiator.js';
 
-test('each sound has a playable chord, image and instrument in its mood', () => {
+test('each mood has four distinct parts with playable voicings, rhythms and placements', () => {
     const assetExists = path => existsSync(new URL('../Editor/' + path, import.meta.url));
     for (const [name, scene] of Object.entries(scenes)) {
         assert.ok(assetExists(scene.backgroundImage) && assetExists(scene.particles));
         const sounds = Object.values(arpObjects).filter(sound => sound.mood === name);
-        assert.ok(new Set(sounds.map(sound => sound.synthName)).size > 1);
+        const score = moods[name];
+        assert.equal(score.chords.length, 4);
+        assert.ok(score.bpm >= 60 && score.bpm <= 180);
+        assert.equal(sounds.length, 4);
+        assert.equal(new Set(sounds.map(sound => sound.zones[0])).size, 4);
+        assert.equal(new Set(sounds.map(sound => sound.patterns.join(''))).size, 4);
+        assert.deepEqual(sounds.flatMap(sound => sound.zones).filter(Boolean).sort(),
+            scene.effectors.map(zone => zone.effect).sort());
         for (const sound of sounds) {
-            const intervals = moods[name][sound.chordName].chordIntervalsSemiTones;
-            assert.ok(intervals.length > 0 && intervals.length <= audio.steps);
+            assert.ok(sound.pickup >= 0 && sound.pickup < audio.steps);
+            for (const [bar, chord] of score.chords.entries()) {
+                const pattern = sound.patterns[bar % 2];
+                assert.equal(pattern.length, audio.steps);
+                assert.match(pattern, /^[0-9][0-9.-]*$/);
+                assert.ok(!pattern.includes('.-'));
+                for (const token of pattern) {
+                    if (/\d/.test(token)) assert.ok(Number.isFinite(chord.tones[token]));
+                }
+            }
             assert.ok(audio.synthNames.includes(sound.synthName));
             assert.ok(assetExists(sound.image));
         }
@@ -94,6 +109,17 @@ test('only the captured pointer moves and releases the original target', () => {
     ]);
 });
 
+test('ties sustain without new attacks and end at the next global chord', () => {
+    const arp = { patterns: ['0-------'], notes: [[220]], startStep: 0 };
+    const downbeat = audio.noteAt(arp, 0, 0);
+    assert.equal(downbeat.length, 8);
+    assert.equal(audio.noteAt(arp, 1, 0), undefined);
+    arp.startStep = 5;
+    const late = audio.noteAt(arp, 5, 0);
+    assert.equal(late.length, 3);
+    assert.ok(late.velocity < downbeat.velocity);
+});
+
 test('each arp owns one signal path and retimes independently across the bar', async t => {
     let tick;
     const transport = {
@@ -120,11 +146,13 @@ test('each arp owns one signal path and retimes independently across the bar', a
     const second = audio.addArp(arpObjects.sun);
     audio.moveArp(first, 'delay', true);
     audio.moveArp(second, 'delay', true);
-    await audio.start(() => {});
+    const drawn = [];
+    await audio.start((step, bar, attacks) => drawn.push([step, bar, attacks.get(first.synth)?.frequency]));
     assert.notEqual(first.insert, second.insert);
     assert.deepEqual(first.synth.path, [first.insert, first.output]);
     for (let i = 0; i < 7; i++) tick(i);
-    assert.deepEqual(first.synth.played, [0, 4, 7, 12]);
+    assert.deepEqual(first.synth.played, [0, 4, 7, 11, 7]);
+    assert.deepEqual(drawn.slice(4), [[4, 0, undefined], [5, 0, undefined], [6, 0, 7]]);
 
     audio.setSize(first, 20);
     assert.equal(first.size, 1);
@@ -132,16 +160,27 @@ test('each arp owns one signal path and retimes independently across the bar', a
     audio.setSynth(first, 'fmsynth');
     assert.equal(first.output.volume.value, audio.volumeFor(0.5));
     assert.deepEqual(first.synth.path, [first.insert, first.output]);
+    const heldVoice = first.synth;
+    audio.beginMove(first);
+    assert.ok(heldVoice.disposed);
+    audio.moveArp(first, 'delay', true);
+    assert.notEqual(first.synth, heldVoice);
+    assert.equal(first.output.volume.value, audio.volumeFor(0.5));
     const insert = first.insert;
     audio.beginMove(first);
-    assert.ok(first.output.mute);
+    assert.equal(first.output, undefined);
     audio.moveArp(first, undefined, true);
     assert.ok(insert.disposed);
     assert.deepEqual(first.synth.path, [first.output]);
     assert.equal(first.startStep, 7);
     tick(7);
     tick(8);
+    // Step seven starts the moved riff. On the downbeat its second note
+    // belongs to the new G6 chord and the answering pattern.
     assert.deepEqual(first.synth.played, [0, 4]);
+    assert.deepEqual(drawn.slice(-2), [[7, 0, 0], [0, 1, 4]]);
+    for (let i = 9; i <= 32; i++) tick(i);
+    assert.deepEqual(drawn.filter(([step]) => !step).map(([, bar]) => bar), [0, 1, 2, 3, 0]);
     assert.equal(second.startStep, 0);
     assert.equal(second.insert.disposed, undefined);
 
