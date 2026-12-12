@@ -1,354 +1,343 @@
-import { scenes } from './data/scenes.js';
-import { arpObjects } from "./data/arpObjects.js";
-import { start, stop, getArp, addArp, deleteArp, adjustVolume, nextSynth } from "./audio/arpeggiator.js";
-import { moods } from "./data/moods-chords.js";
-import { initEffectors, setEffects, updateEffectorVisibility } from "./audio/effector.js";
-import { setBackround,  } from './utils/background.js';
-import { toggleControlPanel, toggleDebugMode } from './settings.js';
+import { scenes, effectAt } from './data/scenes.js';
+import { arpObjects } from './data/arpObjects.js';
+import * as audio from './audio/arpeggiator.js';
+import { showScene, addParticles, highlight, updateFilter, effectLabels } from './utils/background.js';
+import { enableDrag } from './utils/drag.js';
 
-//event lisener for page load
-window.addEventListener("load", (event) => {
-    console.log("page is fully loaded");
-    populateSceneSelector();
-    loadScene('happy');
-});
-
+const byId = id => document.getElementById(id);
+const scene = byId('scene');
 const app = new PIXI.Application({
-    width: window.innerWidth,
-    height: window.innerHeight,    
-    backgroundColor: 0x1099bb,
-    resizeTo: window
+    width: scene.clientWidth, height: scene.clientHeight,
+    backgroundAlpha: 0, autoDensity: true,
+    resolution: Math.min(devicePixelRatio, 2),
 });
-
-//resize window event
-window.addEventListener('resize', handleRezise)
-
-//timeout for maximize event
-function handleRezise() {
-    setTimeout(() => {
-        loadScene('happy');
-    }, 100)
-}
-
+scene.append(app.view);
+const changeParticles = addParticles(app);
 const sprites = [];
-let spriteIdIndex = 0; // pixi has a uid
+let mood;
+let selected;
+let playing = false;
+let paused = false;
+let tempo = 120;
 
-app.stage.hitArea = app.screen;
+const labels = {
+    'cloud-02': 'Cloud', 'cloud-03': 'Rain', 'tree-02': 'Tree',
+    ouroboros: 'Serpent', swear: 'Shout',
+};
+const synthLabels = {
+    polySynth: 'Triangle', monoSynth: 'Mono', amsynth: 'AM', fmsynth: 'FM',
+    membraneSynth: 'Drum', metalSynth: 'Metal', duoSynth: 'Duo', pluckSynth: 'Pluck',
+};
+const title = name => labels[name] || name[0].toUpperCase() + name.slice(1);
 
-// Add the PIXI app to the UI
-document.getElementById("scene").appendChild(app.view);
+for (const name of Object.keys(scenes)) byId('scene-selector').add(new Option(title(name), name));
+for (const name of audio.synthNames) byId('synth').add(new Option(synthLabels[name], name));
+for (let i = 0; i < audio.steps; i++) byId('beats').append(document.createElement('i'));
 
-//icons
-const iconContainer = document.getElementById("icon-container");
-
-// Create a container for each mood
-const moodContainers = {};
-
-for (const [name, obj] of Object.entries(arpObjects)) {
-    if (!moodContainers[obj.mood]) {
-        // Create a new container for the mood
-        const moodContainer = document.createElement('div');
-        moodContainer.className = 'mood-container';
-
-        // Add the mood container to the icon container
-        iconContainer.appendChild(moodContainer);
-
-        // Store the mood container
-        moodContainers[obj.mood] = moodContainer;
+function drawStep(step) {
+    [...byId('beats').children].forEach((beat, i) => beat.classList.toggle('current', i === step));
+    for (const sprite of sprites) {
+        if (step >= 0 && !sprite.arp.dragging && audio.noteAt(sprite.arp, step) !== undefined) {
+            sprite.pulse = 1;
+        }
     }
-
-    // Create the icon
-    const img = document.createElement('img');
-    img.src = obj.image;
-    img.className = 'icon';
-    img.dataset.name = name;
-    img.draggable = true;
-
-    // Add the icon to the appropriate mood container
-    moodContainers[obj.mood].appendChild(img);
 }
 
-//toggle control panel display
-document.addEventListener('keyup', (e) => {
-    if(e.key === 'd') toggleControlPanel();
-})
-
-// Populate the scene selector dropdown
-function populateSceneSelector() {
-    const sceneSelector = document.getElementById('scene-selector');
-    for (const scene in scenes) {
-        const option = document.createElement('option');
-        option.value = scene;
-        option.textContent = scene.charAt(0).toUpperCase() + scene.slice(1);
-        sceneSelector.appendChild(option);
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+app.ticker.add(delta => {
+    for (const sprite of sprites) {
+        if (sprite.pulse > 0) {
+            sprite.pulse = Math.max(0, sprite.pulse - 0.09 * delta);
+            sizeSprite(sprite);
+        }
     }
-    sceneSelector.value = 'happy'; // Default to happy
-    sceneSelector.addEventListener('change', (event) => {
-        clearScene();
-        loadScene(event.target.value);
-    });
-}
-
-// Load the selected scene
-function loadScene(sceneName) {
-    setBackround(app, Tone.getTransport(), sceneName);
-    initEffectors(app, Tone.getTransport(), sceneName);
-
-    // Show only the icons for the selected mood
-    for (const mood in moodContainers) {
-        moodContainers[mood].style.display = mood === sceneName ? 'block' : 'none';
-    }
-
-    outputDebugInfo(`Loaded scene: ${sceneName}`);
-}
-
-// Update mouse coordinates display
-app.view.addEventListener('mousemove', (event) => {
-    const rect = app.view.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    document.getElementById('mouse-coordinates').textContent = `X: ${x.toFixed(0)}, Y: ${y.toFixed(0)}`;
 });
 
-//start the engine
-document.getElementById('start-button').addEventListener('click', startTone);
-document.getElementById('pause-button').addEventListener('click', pauseTone);
-document.getElementById('clear-button').addEventListener('click', clearScene);
-
-// Handle debug checkbox change
-document.getElementById('debug-checkbox').addEventListener('change', function() {
-    toggleDebugMode(this.checked);
-    updateEffectorVisibility();
-    console.log('Debug Mode:', this.checked);
-});
-
-function startTone() {
-    start();
-    outputDebugInfo("Tone started");
+function updatePlayButton() {
+    byId('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    byId('play').querySelector('path').setAttribute('d', playing
+        ? 'M6 5h4v14H6ZM14 5h4v14h-4Z' : 'M7 4L20 12 7 20Z');
 }
 
-function pauseTone() {
-    stop();
-    outputDebugInfo("Tone paused");
+async function play() {
+    playing = true;
+    paused = false;
+    updatePlayButton();
+    byId('error').hidden = true;
+    try {
+        await audio.start(drawStep);
+    } catch (error) {
+        pause();
+        byId('error').textContent = 'Audio could not start. Press Play to try again.';
+        byId('error').hidden = false;
+        console.error(error);
+    }
+}
+
+function pause(reset = false) {
+    playing = false;
+    paused = !reset;
+    audio.stop(reset);
+    drawStep(-1);
+    updatePlayButton();
+}
+
+function togglePlay() {
+    if (playing) pause();
+    else play();
+}
+
+function setTempo(value) {
+    tempo = Math.max(60, Math.min(180, value));
+    byId('bpm').textContent = tempo;
+    audio.setTempo(tempo);
+}
+
+function loadScene(name) {
+    clearScene();
+    scene.dataset.mood = name;
+    mood = scenes[name];
+    showScene(mood);
+    changeParticles(mood);
+    byId('sounds').replaceChildren();
+    for (const [key, object] of Object.entries(arpObjects)) {
+        if (object.mood !== name) continue;
+        const button = document.createElement('button');
+        button.dataset.name = key;
+        const image = new Image();
+        image.src = object.image;
+        image.draggable = false;
+        image.alt = '';
+        button.append(image, title(key));
+        button.title = `Add ${title(key)} · ${object.chordName}`;
+        button.addEventListener('click', event => {
+            if (event.detail === 0) addSound(key, tapPosition());
+        });
+        byId('sounds').append(button);
+    }
 }
 
 function clearScene() {
-    sprites.forEach(sprite => {
-        deleteArp(sprite.id);
-        app.stage.removeChild(sprite);
-        
-    });
-    sprites.length = 0; //sprites = [];
-    outputDebugInfo("Scene cleared");
+    cancelPalette();
+    cancelMove();
+    ghost.remove();
+    pause(true);
+    for (const sprite of sprites) destroySound(sprite);
+    sprites.length = 0;
+    select(null);
 }
 
-function outputDebugInfo(message) {
-    const debugInfo = document.getElementById('debug-info');
-    const newMessage = document.createElement('div');
-    newMessage.textContent = message;
-    debugInfo.appendChild(newMessage);
-    debugInfo.scrollTop = debugInfo.scrollHeight;
+function destroySound(sprite) {
+    audio.deleteArp(sprite.arp);
+    updateFilter(sprite, undefined);
+    sprite.destroy();
 }
 
-// Add drag-and-drop functionality
-iconContainer.addEventListener("dragstart", (event) => {
-    event.dataTransfer.setData("name", event.target.dataset.name);
-});
+function removeSound() {
+    cancelMove();
+    sprites.splice(sprites.indexOf(selected), 1);
+    destroySound(selected);
+    select(null);
+    if (!sprites.length) pause(true);
+}
 
-app.view.addEventListener("dragover", (event) => {
-    event.preventDefault();
-});
+function tapPosition() {
+    const slots = [{ x: 50, y: 50 }, ...mood.effectors.map(area => ({
+        x: area.x + area.width / 2, y: area.y + area.height / 2,
+    }))];
+    return slots.find(p => !sprites.some(s => Math.hypot(s.pos.x - p.x, s.pos.y - p.y) < 8))
+        ?? { x: 10 + Math.random() * 80, y: 10 + Math.random() * 80 };
+}
 
-app.view.addEventListener("drop", (event) => {
-    event.preventDefault();
-
-    // Get the name of the dropped icon
-    const name = event.dataTransfer.getData("name");
-
-    // Create a sprite based on the name
-    let sprite;
-    if (arpObjects[name]) {
-        sprite = PIXI.Sprite.from(arpObjects[name].image);
-        
-        // Create text for the mood
-        const moodText = new PIXI.Text(arpObjects[name].mood, {
-            fontFamily: 'Arial',
-            fontSize: 24,
-            fill: 0xffffff,
-            align: 'center'
-        });
-        
-        // Center the text on the sprite
-        moodText.anchor.set(0.5);
-        moodText.x = 0;
-        moodText.y = 0;
-          
-        sprite.addChild(moodText);// Add the text as a child of the sprite
-    }
-
-    // Set initial position to the drop location
-    const rect = app.view.getBoundingClientRect();
-    sprite.x = event.clientX - rect.left;
-    sprite.y = event.clientY - rect.top;
-
-    // Enable interactivity for the sprite
-    sprite.eventMode = "dynamic";
-    sprite.anchor.set(0.5, 0.5);
-
-    // Add functionality to move, rotate, and scale
-    sprite
-        .on("pointerdown", onDragStart)
-        .on("pointerup", onDragEnd)
-        .on("pointerupoutside", onDragEnd)
-        .on("pointermove", onDragMove)
-        .on("pointerover", onPointerOver) 
-        .on("pointerout", onPointerOut);  
-
-    sprite.scale.set(.5); // Scale down the sprite
+function addSound(name, pos) {
+    const object = arpObjects[name];
+    const sprite = PIXI.Sprite.from(object.image);
+    sprite.anchor.set(0.5);
     sprite.name = name;
-    
-    sprite.id = spriteIdIndex; // Assign an ID to the sprite
-    spriteIdIndex++;
-    getArpFromSceneObj(name, sprite.id); // Add the sprite to the array
-    console.log("Adding Sprite with id: " + sprite.id);
-    sprites.push(sprite); // Add the sprite to the array 
+    sprite.pos = pos;
+    sprite.arp = audio.addArp(object);
+    sprite.pulse = 0;
+    sprites.push(sprite);
+    app.stage.addChild(sprite);
+    if (!sprite.texture.valid) sprite.texture.once('update', () => {
+        if (!sprite.destroyed) layout(sprite);
+    });
+    layout(sprite);
+    applyZone(sprite, true);
+    select(sprite);
+    if (!playing && !paused) play();
+}
 
-    app.stage.addChild(sprite); // Add the sprite to the stage
+function applyZone(sprite, retime) {
+    const effect = effectAt(mood, sprite.pos.x, sprite.pos.y);
+    updateFilter(sprite, effect);
+    audio.moveArp(sprite.arp, effect, retime);
+}
 
-    //Add the shader and audio effect to the sprite
-    setEffects(sprite);
+function sizeSprite(sprite) {
+    const base = Math.max(70, Math.min(140, app.screen.width * 0.14, app.screen.height * 0.24));
+    const pulse = motion.matches ? sprite.pulse * 0.09 : 0;
+    const size = base * (0.4 + sprite.arp.size * 1.2 + pulse);
+    sprite.scale.set(size / Math.max(sprite.texture.width, sprite.texture.height, 1));
+    sprite.diameter = size;
+}
+
+function layout(sprite) {
+    sprite.position.set(sprite.pos.x * app.screen.width / 100, sprite.pos.y * app.screen.height / 100);
+    sizeSprite(sprite);
+}
+
+// The dock can change height without a window resize, especially after loading icons.
+new ResizeObserver(() => {
+    app.renderer.resize(scene.clientWidth, scene.clientHeight);
+    sprites.forEach(layout);
+    updateRing();
+}).observe(scene);
+
+function updateRing() {
+    const ring = byId('ring');
+    ring.hidden = !selected;
+    if (!selected) return;
+    Object.assign(ring.style, {
+        left: selected.pos.x + '%', top: selected.pos.y + '%',
+        width: selected.diameter + 12 + 'px',
+    });
+}
+
+function select(sprite) {
+    selected = sprite;
+    updateRing();
+    byId('clear').disabled = sprites.length === 0;
+    byId('hint').hidden = !!sprite;
+    byId('controls').hidden = !sprite;
+    const effect = highlight(mood, sprite?.pos);
+    if (!sprite) return;
+    byId('selection').textContent = title(sprite.name) + ' · ' + (effectLabels[effect] || 'Dry');
+    byId('synth').value = sprite.arp.synthName;
+    byId('volume').textContent = Math.round(audio.volumeFor(sprite.arp.size)) + ' dB';
+    byId('smaller').disabled = sprite.arp.size <= 0.2;
+    byId('larger').disabled = sprite.arp.size >= 1;
+}
+
+function scale(amount) {
+    audio.setSize(selected.arp, Math.round((selected.arp.size + amount) * 10) / 10);
+    sizeSprite(selected);
+    select(selected);
+}
+
+function pointer(event) {
+    const bounds = scene.getBoundingClientRect();
+    return {
+        x: (event.clientX - bounds.left) * 100 / bounds.width,
+        y: (event.clientY - bounds.top) * 100 / bounds.height,
+    };
+}
+
+function hit(event) {
+    const p = pointer(event);
+    const point = new PIXI.Point(p.x * app.screen.width / 100, p.y * app.screen.height / 100);
+    return sprites.findLast(sprite => sprite.containsPoint(point));
+}
+
+const ghost = document.createElement('img');
+ghost.id = 'ghost';
+const cancelPalette = enableDrag(byId('sounds'), {
+    pick: event => event.target.closest('button')?.dataset.name,
+    begin(name) {
+        ghost.src = arpObjects[name].image;
+        document.body.append(ghost);
+    },
+    move(name, event) {
+        ghost.style.left = event.clientX + 'px';
+        ghost.style.top = event.clientY + 'px';
+        highlight(mood, pointer(event));
+    },
+    end(name, event, moved, cancelled) {
+        ghost.remove();
+        const pos = moved ? pointer(event) : tapPosition();
+        if (!cancelled && pos.x >= 0 && pos.x <= 100 && pos.y >= 0 && pos.y <= 100) {
+            addSound(name, pos);
+        } else select(selected);
+    },
 });
 
-function deleteSprite(spriteId) {
-  console.log("Deleting Sprite with id: " + spriteId);
-  //loop through arp array and remove the arp with the matching id
-  for (let i = 0; i < sprites.length; i++) {
-    if (sprites[i].id === spriteId) {
-      sprites.splice(i, 1);
-      break;
-    }
-  }
+function moveTo({ sprite, offset }, event) {
+    const pos = pointer(event);
+    sprite.pos = {
+        x: Math.max(0, Math.min(100, pos.x + offset.x)),
+        y: Math.max(0, Math.min(100, pos.y + offset.y)),
+    };
+    layout(sprite);
+    select(sprite);
 }
 
-export function getSprite(spriteId) {
-  //get the sprite from the stage with the matching id
-  console.log("Getting Sprite with id: " + spriteId);
-    for (let i = 0; i < sprites.length; i++) {
-        if (sprites[i].id === spriteId) {
-            console.log("Found Sprite with id: " + spriteId);
-        return sprites[i];
-        }
-    }
-}
+const cancelMove = enableDrag(app.view, {
+    pick(event) {
+        const sprite = hit(event);
+        select(sprite);
+        if (!sprite) return;
+        const p = pointer(event);
+        return { sprite, origin: sprite.pos, offset: { x: sprite.pos.x - p.x, y: sprite.pos.y - p.y } };
+    },
+    begin({ sprite }) {
+        audio.beginMove(sprite.arp);
+        sprite.alpha = 0.76;
+        app.stage.addChild(sprite);
+        sprites.splice(sprites.indexOf(sprite), 1);
+        sprites.push(sprite);
+    },
+    move: moveTo,
+    end(target, event, moved, cancelled) {
+        if (!moved) return;
+        const { sprite, origin } = target;
+        if (cancelled) sprite.pos = origin;
+        else moveTo(target, event);
+        sprite.alpha = 1;
+        layout(sprite);
+        applyZone(sprite, !cancelled);
+        select(sprite);
+    },
+});
 
-export function getSprites() {
-  //return the sprites array
-  return sprites;
-}
+app.view.addEventListener('pointermove', event => {
+    app.view.style.cursor = event.buttons ? 'grabbing' : hit(event) ? 'grab' : 'default';
+});
+app.view.addEventListener('wheel', event => {
+    const sprite = hit(event);
+    if (!sprite || event.ctrlKey || selected?.arp.dragging) return;
+    event.preventDefault();
+    select(sprite);
+    sprite.rotation += event.deltaY * 0.003;
+}, { passive: false });
 
-// Variables for drag state
-let dragging = false;
-let dragTarget = null;
-let dragData = null;
-let tempVolume = 0;
+byId('scene-selector').onchange = event => loadScene(event.target.value);
+byId('play').onclick = togglePlay;
+byId('clear').onclick = clearScene;
+byId('slower').onclick = () => setTempo(tempo - 5);
+byId('faster').onclick = () => setTempo(tempo + 5);
+byId('zones').onclick = () => {
+    byId('guides').hidden = !byId('guides').hidden;
+    byId('zones').setAttribute('aria-pressed', String(!byId('guides').hidden));
+};
+byId('smaller').onclick = () => scale(-0.1);
+byId('larger').onclick = () => scale(0.1);
+byId('rotate').onclick = () => selected.rotation += Math.PI / 8;
+byId('remove').onclick = removeSound;
+byId('synth').onchange = event => audio.setSynth(selected.arp, event.target.value);
 
-// Drag event handlers
-function onDragStart(event) {
-    dragging = true;
-    dragTarget = this; // this == sprite
-    dragData = event.data;
-    this.alpha = 0.5; // Add visual feedback
-    let arp = getArp(dragTarget.id);
-    tempVolume = arp.synth.volume.value;
-    arp.synth.volume.value = -120;
-    deleteArp(dragTarget.id);
-}
-
-function onDragEnd() {
-    dragging = false;
-    dragData = null;
-    this.alpha = 1;
-    getArpFromSceneObj(dragTarget.name, dragTarget.id);
-    let arp = getArp(dragTarget.id);
-    arp.synth.volume.value = tempVolume;
-    setEffects(this);
-}
-
-function onDragMove() {
-    if (dragging) {
-        const newPosition = dragData.getLocalPosition(this.parent);
-        this.x = newPosition.x;
-        this.y = newPosition.y;
-    }
-}
-
-// Pointer over event handler
-function onPointerOver(event) {
-    this.tint = 0xFFAAAA; // Tint the sprite
-    dragTarget = this;
-}
-
-// Pointer out event handler
-function onPointerOut() {
-    this.tint = 0xFFFFFF; // Reset the tint
-    dragTarget = null;
-}
-
-//TODO: This shouldn't be mouse wheel so mobile and tablet are supported
-app.view.addEventListener("wheel", (event) => {
-    if (dragTarget) {
-        // Rotate with the mouse wheel
-        dragTarget.rotation += event.deltaY * 0.001;
+window.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('select')) return;
+    if (event.key === 'd') byId('zones').click();
+    if (event.code === 'Space' && !event.target.matches('button') && !event.repeat) togglePlay();
+    if (!selected) return;
+    if (event.key === '+' || event.key === '=') scale(0.1);
+    if (event.key === '-') scale(-0.1);
+    if (event.key === 'Delete' || event.key === 'Backspace') removeSound();
+    if (event.key === 's') {
+        const synth = byId('synth');
+        synth.selectedIndex = (synth.selectedIndex + 1) % synth.length;
+        audio.setSynth(selected.arp, synth.value);
     }
 });
 
-//TODO: This shouldn't be -/+ and delete so mobile and tablet are supported
-window.addEventListener("keydown", (event) => {
-    if (dragTarget) {
-        // Scale with keyboard keys
-        if (event.key === "+") {
-            if(dragTarget.scale.x + 0.1 > 1){
-                dragTarget.scale.x = 1;
-                dragTarget.scale.y = 1;
-            }
-            else {
-                dragTarget.scale.x += 0.1;
-                dragTarget.scale.y += 0.1;
-                adjustVolume(dragTarget.id, 10);
-            }
-            
-        } else if (event.key === "-") {
-            if(dragTarget.scale.x - 0.1 < .15){
-                dragTarget.scale.x = .15;
-                dragTarget.scale.y = .15;
-            }
-            else {
-                dragTarget.scale.x -= 0.1;
-                dragTarget.scale.y -= 0.1;
-                adjustVolume(dragTarget.id, -10);
-            }
-        }
-        else if(event.key === "Delete"){
-            app.stage.removeChild(dragTarget);
-            
-            deleteSprite(dragTarget.id);
-            deleteArp(dragTarget.id);
-
-            dragging = false;
-        }
-        else if(event.key === "s"){
-            nextSynth(dragTarget.id);
-        }
-    }
-});
-
-//utils
-function getArpFromSceneObj(sceneObj, id) {
-    const chordName = arpObjects[sceneObj].chordName;
-    const mood = arpObjects[sceneObj].mood; 
-    const synthName = arpObjects[sceneObj].synthName;
-    const rootNote = moods[mood][chordName].rootNote;
-    const intervals = moods[mood][chordName].chordIntervalsSemiTones;    
-    
-    addArp({id, rootNote, intervals, synthName});
-}
+loadScene(byId('scene-selector').value);

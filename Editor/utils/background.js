@@ -1,66 +1,76 @@
-import { scenes } from '../data/scenes.js';
+import { effectAt } from '../data/scenes.js';
 
-export function setBackround(app, transport, sceneName) {
-    const scene = scenes[sceneName];
-    if (!scene) return;
+export const effectLabels = {
+    chorus: 'Chorus', bitCrusher: 'Bitcrusher', reverb: 'Reverb',
+    delay: 'Delay', distortion: 'Distortion', phaser: 'Phaser', vibrato: 'Vibrato',
+};
 
-    // Set the background image
-    const background = PIXI.Sprite.from(scene.backgroundImage);
-    background.width = app.screen.width;
-    background.height = app.screen.height;
-    app.stage.addChild(background);
+const filters = {
+    chorus: () => new PIXI.filters.BloomFilter(3),
+    bitCrusher: () => new PIXI.filters.PixelateFilter(6),
+    reverb: () => new PIXI.NoiseFilter(0.16),
+    delay: () => new PIXI.filters.RGBSplitFilter([-5, 0], [0, 0], [5, 0]),
+    distortion: () => new PIXI.filters.GlitchFilter({ slices: 6, offset: 7 }),
+    phaser: () => new PIXI.filters.RGBSplitFilter([0, -4], [0, 0], [0, 4]),
+    vibrato: () => new PIXI.filters.AsciiFilter(4),
+};
 
-    initParticles(app, sceneName);
+export function updateFilter(sprite, effect) {
+    if (sprite.effect === effect) return;
+    sprite.filters?.forEach(filter => filter.destroy());
+    sprite.filters = effect ? [filters[effect]()] : null;
+    sprite.effect = effect;
 }
 
-//#region Particles
-function initParticles(app, sceneName) {
-    // Particle Effect
-    const particleContainer = new PIXI.ParticleContainer(500, {
-        scale: true,
-        position: true,
-        rotation: true,
-        uvs: true,
-        alpha: true,
-    });
-    app.stage.addChild(particleContainer);
+const guides = document.querySelector('#guides');
 
-    // Particle texture 
-    const textPath = scenes[sceneName].particles.texture;
-    const particleTexture = PIXI.Texture.from(textPath); 
-
-    // Particle array
-    const particles = [];
-    for (let i = 0; i < 50; i++) {
-        const particle = new PIXI.Sprite(particleTexture);
-        particle.anchor.set(0.5);
-        // particle.tint = scenes[sceneName].particles.color;
-        particle.tint = `hsl(${Math.random() * 360} 50% 50%)`;
-        particle.scale.set(Math.random() * 0.5 + 0.5); // Random size
-        particle.x = Math.random() * app.screen.width;
-        particle.y = Math.random() * app.screen.height;
-        particle.vx = (Math.random() - 0.5) * 2; // Random horizontal speed
-        particle.vy = (Math.random() - 1) * 2; // Random vertical speed
-        particle.alpha = Math.random() * 0.5 + 0.5; // Random transparency
-        particleContainer.addChild(particle);
-        particles.push(particle);
-    }
-
-    // Animate particles
-    app.ticker.add((delta) => {
-        particles.forEach((particle) => {
-            particle.x += particle.vx * delta;
-            particle.y += particle.vy * delta;
-
-            // Wrap around screen edges
-            if (particle.x < 0) particle.x = app.screen.width;
-            if (particle.x > app.screen.width) particle.x = 0;
-            if (particle.y < 0) particle.y = app.screen.height;
-            if (particle.y > app.screen.height) particle.y = 0;
-
-            // Slowly fade particles in and out
-            // particle.alpha += Math.sin(app.ticker.lastTime / 1000) * 0.01;
+export function showScene(scene) {
+    document.querySelector('#scene').style.backgroundImage = `url("${scene.backgroundImage}")`;
+    guides.replaceChildren();
+    for (const { effect, x, y, width, height } of scene.effectors) {
+        const area = document.createElement('div');
+        area.className = 'zone';
+        area.dataset.effect = effect;
+        Object.assign(area.style, {
+            left: x + '%', top: y + '%', width: width + '%', height: height + '%',
         });
-    });
+        const label = document.createElement('span');
+        label.textContent = effectLabels[effect];
+        area.append(label);
+        guides.append(area);
+    }
 }
-//#endregion
+
+export function highlight(scene, position) {
+    const effect = position && effectAt(scene, position.x, position.y);
+    for (const guide of guides.children) {
+        guide.classList.toggle('active', guide.dataset.effect === effect);
+    }
+    return effect;
+}
+
+// One layer and ticker for the lifetime of the editor, including after resizes.
+export function addParticles(app) {
+    const layer = app.stage.addChild(new PIXI.Container());
+    for (let i = 0; i < 36; i++) {
+        const dot = layer.addChild(new PIXI.Sprite());
+        dot.anchor.set(0.5);
+        dot.u = Math.random();
+        dot.v = Math.random();
+        dot.alpha = Math.random() * 0.45 + 0.2;
+    }
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    app.ticker.add(delta => {
+        for (const dot of layer.children) {
+            if (motion.matches) dot.v = (dot.v + 1 - dot.alpha * delta * 0.0006) % 1;
+            dot.position.set(dot.u * app.screen.width, dot.v * app.screen.height);
+        }
+    });
+    return scene => {
+        const texture = PIXI.Texture.from(scene.particles);
+        for (const dot of layer.children) {
+            dot.texture = texture;
+            dot.width = dot.height = 8 + dot.alpha * 12;
+        }
+    };
+}
