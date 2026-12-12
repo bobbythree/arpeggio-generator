@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="heat" x2="0" y2="1">
+      <stop stop-color="#4a133d"/><stop offset=".38" stop-color="#e23a3b"/>
+      <stop offset=".65" stop-color="#ff9a36"/><stop offset="1" stop-color="#390e30"/>
+    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#f83722"/><stop offset=".64" stop-color="#ff9a14"/><stop offset="1" stop-color="#fff1a2"/>
+    </linearGradient>
+    <path id="pillar" d="M0 240L34 46 65 0 96 32 112 240Z"/>
+    <g id="spire">
+      <use href="#pillar" fill="#34122f"/>
+      <path fill="#832042" d="M65 0L96 32 112 240 67 157 81 133 54 137Z"/>
+      <path fill="#ff5526" d="M65 0L96 32 100 95 84 34Z"/>
+    </g>
+    <path id="flame" d="M60 190C-1 178-1 124 24 74Q20 111 45 112C25 54 78 41 60 0Q117 38 81 117Q117 95 118 63Q157 150 85 190Z"/>
+  </defs>
+  <path fill="url(#heat)" d="M0 0H1400V600H0Z"/>
+  <path fill="#751335" d="M0 0H1030L725 39 383 31 221 75 0 95ZM1400 90L933 172 1400 144ZM0 164L380 122 231 168 503 184 0 229Z"/>
+  <path fill="#b92e3d" d="M0 189L361 357 537 294 705 329 1087 215 1400 302V459H0Z"/>
+  <path fill="#7d1d38" d="M129 328L481 237 621 182H775L949 248 1205 350 1400 313V452H0Z"/>
+  <path fill="#491333" d="M0 274L351 353 568 246 501 307 659 225 591 336 772 243 981 338 1400 257V455H0Z"/>
+  <path fill="#290f29" d="M0 363L331 297 460 390 692 373 878 413 1273 276 1400 310V600H0Z"/>
+  <path fill="#ee3923" d="M-50 450L519 413 462 439 854 472 1260 425 1400 448V600H0Z"/>
+  <path fill="#68102c" d="M0 529L385 515 679 539 261 545 569 564 1400 524V600H0Z"/>
+  <symbol id="ash" viewBox="0 0 300 168">
+    <path fill="#ff8b31" d="M12 74h23v23H12ZM100 43h15v15h-15ZM223 83h20v20h-20ZM147 92h11v11h-11ZM74 115h12v12H74Z"/>
+    <path fill="#ffdc68" d="M43 54h8v8h-8ZM81 71h8v8h-8ZM193 115h13v13h-13ZM263 42h12v12h-12ZM126 135h7v7h-7Z"/>
+    <path fill="#36102c" d="M34 122h22v22H34ZM167 50h20v20h-20ZM111 77h17v17h-17ZM252 97h26v26h-26Z"/>
+  </symbol>
+  <symbol id="eruption" viewBox="0 0 560 254" preserveAspectRatio="none">
+    <path fill="url(#fire) #ff972e" d="M222 193L104 73 209 126 155 42 264 130 245 12 306 118 389 18 354 114 472 57 342 188Z"/>
+    <path fill="#fff195" d="M242 180L187 119 258 153 279 86 300 150 384 103 327 183Z"/>
+    <path fill="#47102d" d="M0 251L213 163 274 175 352 161 560 253 348 233 266 252 220 227Z"/>
+    <path fill="#ff6924" d="M37 243L213 162 274 175 351 161 515 236 367 185 399 225 325 183 280 235 290 187 254 192 228 216 219 177Z"/>
+    <path fill="#ffe06a" d="M152 79l-31-38 36 22zm280 43 30-23-9 22zM354 50l-2-25 12 11z"/>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 180 180">
+    <circle cx="90" cy="99" r="79" fill="#ff9d39" opacity=".32"/>
+    <circle cx="90" cy="99" r="62" fill="#ffe575"/>
+    <path fill="#ff7329" d="M15 105L164 98 150 107ZM22 120H166L57 124ZM17 139L163 128 149 140Z"/>
+  </symbol>
+  <symbol id="spires" viewBox="0 0 400 222" preserveAspectRatio="none">
+    <use href="#spire" transform="translate(0 8) rotate(-12)"/>
+    <use href="#spire" transform="translate(84 71) scale(.67)"/>
+    <use href="#spire" transform="translate(161 33) scale(.83)"/>
+    <use href="#spire" transform="translate(265 85) scale(.57)"/>
+    <path fill="#230c25" d="M0 152L85 178 198 158 273 188 400 219H0Z"/>
+  </symbol>
+  <symbol id="flames" viewBox="0 0 380 192" preserveAspectRatio="none">
+    <g fill="url(#fire) #ff972e">
+      <use href="#flame" transform="translate(19 75) scale(.58)"/>
+      <use href="#flame" transform="translate(85 28) scale(.86)"/>
+      <use href="#flame" transform="translate(176)"/>
+      <use href="#flame" transform="translate(262 50) scale(.75)"/>
+    </g>
+    <use href="#flame" transform="translate(205 94) scale(.52)" fill="#fff9bd"/>
+  </symbol>
+  <symbol overflow="visible" id="lava" viewBox="0 0 854 162" preserveAspectRatio="none">
+    <path fill="#ffad1e" d="M-35 42L292 9 121 49 683 34 783 48 489 47 298 72 109 63-38 92ZM201 110L525 88 461 102 826 83 699 109 584 106 637 120Z"/>
+    <path fill="#fff48b" d="M7 83L227 48 154 66ZM348 45L568 40 402 49ZM519 103L763 95 705 102ZM85 131L310 135 179 144Z"/>
+  </symbol>
+  <symbol id="cavern" viewBox="0 0 532 162" preserveAspectRatio="none">
+    <path fill="#511433" d="M0 162L106 49 228 7 413 27 501 84 532 162Z"/>
+    <path fill="#fb5024" d="M90 162L148 78 265 40 393 62 470 162Z"/>
+    <path fill="#1e0b22" d="M111 162L160 84 254 47 371 70 459 162Z"/>
+    <path fill="#8e2136" d="M206 67L223 108 245 52 276 112 295 61 344 87 354 61 261 35Z"/>
+    <path fill="#ffb52a" d="M0 156L307 139 207 154 491 162H0Z"/>
+  </symbol>
+</svg>

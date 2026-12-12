@@ -1,69 +1,66 @@
-// Percentages of the displayed artwork. Sprite centers and the guides use this same space.
-function zone(effect, x, y, width, height) {
-    return { effect, x, y, width, height };
+// Percentages of the displayed artwork. The same bounds place the SVG, guide and drop target.
+function zone(landmark, effect, x, y, width, height, motion) {
+    return { landmark, effect, x, y, width, height, motion };
 }
 
-function scene(mood, effectors) {
+function scene(mood, artwork, effectors) {
     return {
-        backgroundImage: `./images/${mood}/${mood}-bg.jpg`,
+        backgroundImage: `./images/${mood}/${artwork}.svg`,
         particles: `./images/particles/${mood}-particle.png`,
         effectors,
     };
 }
 
 export const scenes = {
-    happy: {
-        ...scene('happy', [
-            zone('chorus', 6, 10, 30, 28),
-            zone('delay', 64, 10, 30, 28),
-            zone('phaser', 0, 66, 100, 34),
-        ]),
-        backgroundImage: './images/happy/lagoon.svg',
-    },
-    sad: scene('sad', [
-        zone('chorus', 4, 6, 27, 25),
-        zone('bitCrusher', 36, 6, 28, 25),
-        zone('reverb', 69, 6, 27, 25),
-        zone('delay', 4, 39, 27, 23),
-        zone('distortion', 69, 39, 27, 23),
-        zone('phaser', 4, 70, 44, 25),
-        zone('vibrato', 52, 70, 44, 25),
+    happy: scene('happy', 'lagoon', [
+        zone('cumulus', 'chorus', 6, 10, 30, 28, 'drift'),
+        zone('cloudbank', 'delay', 64, 10, 30, 28, 'drift'),
+        zone('waves', 'phaser', 0, 66, 100, 34, 'tide'),
     ]),
-    angry: scene('angry', [
-        zone('bitCrusher', 3, 6, 25, 26),
-        zone('distortion', 34, 3, 33, 40),
-        zone('vibrato', 72, 6, 25, 26),
-        zone('delay', 3, 39, 25, 29),
-        zone('chorus', 72, 39, 25, 29),
-        zone('phaser', 3, 75, 44, 22),
-        zone('reverb', 53, 75, 44, 22),
+    sad: scene('sad', 'storm', [
+        zone('rain', 'chorus', 3, 3, 31, 31, 'drift'),
+        zone('hail', 'bitCrusher', 39, 8, 22, 26, 'fall'),
+        zone('lightning', 'distortion', 69, 2, 27, 36, 'glow'),
+        zone('lighthouse', 'delay', 0, 36, 31, 33, 'beacon'),
+        zone('skyline', 'reverb', 64, 40, 36, 29, 'glow'),
+        zone('swell', 'phaser', 0, 70, 53, 30, 'tide'),
+        zone('reflections', 'vibrato', 54, 70, 46, 30, 'glow'),
     ]),
-    nostalgic: scene('nostalgic', [
-        zone('reverb', 4, 6, 29, 39),
-        zone('chorus', 38, 6, 25, 25),
-        zone('delay', 68, 6, 28, 25),
-        zone('vibrato', 4, 53, 29, 40),
-        zone('bitCrusher', 68, 38, 28, 24),
-        zone('phaser', 38, 69, 25, 24),
-        zone('distortion', 68, 69, 28, 24),
+    angry: scene('angry', 'caldera', [
+        zone('ash', 'bitCrusher', 3, 4, 23, 28, 'rise'),
+        zone('eruption', 'distortion', 30, 1, 40, 43, 'glow'),
+        zone('sun', 'vibrato', 74, 3, 23, 30, 'breathe'),
+        zone('spires', 'delay', 0, 35, 29, 37, 'glow'),
+        zone('flames', 'chorus', 71, 41, 29, 31, 'flicker'),
+        zone('lava', 'phaser', 0, 73, 61, 27, 'tide'),
+        zone('cavern', 'reverb', 62, 73, 38, 27, 'glow'),
     ]),
-    serene: scene('serene', [
-        zone('delay', 3, 5, 39, 20),
-        zone('chorus', 48, 5, 48, 20),
-        zone('reverb', 16, 29, 27, 33),
-        zone('vibrato', 66, 31, 30, 28),
-        zone('bitCrusher', 3, 71, 26, 24),
-        zone('phaser', 34, 69, 32, 26),
-        zone('distortion', 71, 71, 26, 24),
+    nostalgic: scene('nostalgic', 'meadow', [
+        zone('oak', 'reverb', 0, 11, 33, 44, 'sway'),
+        zone('flock', 'chorus', 36, 4, 26, 23, 'drift'),
+        zone('balloon', 'delay', 71, 2, 23, 34, 'float'),
+        zone('swing', 'vibrato', 9, 56, 19, 37, 'swing'),
+        zone('farmhouse', 'bitCrusher', 66, 38, 34, 28, 'beacon'),
+        zone('stream', 'phaser', 30, 67, 38, 33, 'glow'),
+        zone('poppies', 'distortion', 69, 70, 31, 30, 'sway'),
     ]),
-    spooky: scene('spooky', [
-        zone('vibrato', 4, 6, 25, 38),
-        zone('delay', 35, 6, 30, 20),
-        zone('distortion', 71, 6, 25, 38),
-        zone('bitCrusher', 4, 56, 25, 38),
-        zone('chorus', 71, 56, 25, 38),
-        zone('reverb', 35, 60, 30, 15),
-        zone('phaser', 35, 79, 30, 15),
+    serene: scene('serene', 'garden', [
+        zone('cranes', 'delay', 4, 3, 28, 23, 'drift'),
+        zone('moon', 'chorus', 40, 3, 22, 30, 'breathe'),
+        zone('pagoda', 'reverb', 3, 27, 33, 39, 'beacon'),
+        zone('bamboo', 'vibrato', 72, 6, 28, 60, 'sway'),
+        zone('stones', 'bitCrusher', 0, 67, 29, 33, 'glow'),
+        zone('ripples', 'phaser', 30, 67, 39, 33, 'breathe'),
+        zone('lotus', 'distortion', 70, 67, 30, 33, 'float'),
+    ]),
+    spooky: scene('spooky', 'hollow', [
+        zone('ghost', 'vibrato', 5, 4, 23, 39, 'float'),
+        zone('eclipse', 'delay', 37, 2, 26, 31, 'breathe'),
+        zone('bats', 'distortion', 68, 3, 29, 24, 'drift'),
+        zone('graves', 'bitCrusher', 0, 48, 32, 44, 'glow'),
+        zone('castle', 'reverb', 65, 28, 35, 41, 'beacon'),
+        zone('cauldron', 'phaser', 35, 61, 27, 38, 'glow'),
+        zone('wisps', 'chorus', 67, 70, 30, 28, 'float'),
     ]),
 };
 

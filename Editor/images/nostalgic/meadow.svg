@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#804771"/><stop offset=".44" stop-color="#ff9971"/><stop offset=".63" stop-color="#ffda85"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fff999"/><stop offset="1" stop-color="#f58461"/>
+    </linearGradient>
+    <path id="bird" fill="#632b49" d="M0 0Q25-2 37 12Q45-6 78-12Q55 0 38 24Q22 7 0 0"/>
+    <path id="leaves" d="M0 108Q-15 46 45 45Q57 0 109 20Q150-15 183 36Q254 35 254 106Q215 139 186 114Q141 155 87 121Q23 143 0 108Z"/>
+    <g id="flower">
+      <path fill="none" stroke="#492338" stroke-width="5" d="M0 0Q-12 71 7 158"/>
+      <path fill="#ff5839" d="M0 14Q-46 13-35-23Q-15-31 0-8Q13-34 36-23Q40 13 0 14"/>
+      <circle r="8" fill="#632338"/>
+    </g>
+  </defs>
+  <svg viewBox="0 0 1400 600" preserveAspectRatio="none">
+    <path fill="url(#dusk)" d="M0 0H1400V600H0Z"/>
+    <path fill="#ffbb8a" d="M0 45L398 110 216 106 520 150 0 111ZM1400 97L940 166 1105 157 802 208 1400 160Z"/>
+  </svg>
+  <svg x="30%" y="32%" width="40%" height="44%" viewBox="0 0 268 268">
+    <circle cx="134" cy="134" r="134" fill="#ffcb85" opacity=".55"/>
+    <circle cx="134" cy="134" r="101" fill="#fff1a6"/>
+  </svg>
+  <svg viewBox="0 0 1400 600" preserveAspectRatio="none">
+    <path fill="#ee9265" d="M0 297Q331 187 564 326Q720 405 918 312T1400 247V600H0Z"/>
+    <path fill="#bd5957" d="M0 282Q274 271 522 351Q752 413 907 360T1400 270V600H0Z"/>
+    <path fill="#ffae44" d="M0 357Q173 318 636 396Q907 400 1400 341V600H0Z"/>
+    <path fill="#bd4a38" d="M0 361Q428 422 641 410Q980 421 1400 388V600H0Z"/>
+    <path fill="#783144" d="M0 404Q468 487 742 452Q1114 420 1400 480V600H0Z"/>
+    <path fill="#401f38" d="M0 475Q321 555 611 538Q1167 505 1400 447V600H0Z"/>
+    <path fill="#3f2039" d="M0 538Q95 442 51 192L115 163Q94 295 152 287L357 280 363 323 142 323Q93 433 180 510Z"/>
+  </svg>
+  <symbol id="oak" viewBox="0 0 460 264" preserveAspectRatio="none">
+    <use href="#leaves" fill="#ff9435" transform="translate(-15) scale(1.47)"/>
+    <use href="#leaves" fill="#ee592b" x="182" y="84"/>
+    <use href="#leaves" fill="#902640" transform="translate(-34 65) scale(1.36)"/>
+    <use href="#leaves" fill="#bd3335" x="60" y="32"/>
+    <path fill="#462039" d="M39 251L6 141 87 216 85 140 123 209 256 156 208 209 354 174 375 122 372 182 421 187 288 208 204 248 88 260Z"/>
+    <use href="#leaves" fill="#ffae38" transform="translate(244 72) scale(.65)"/>
+  </symbol>
+  <symbol overflow="visible" id="swing" viewBox="0 0 266 222" preserveAspectRatio="none">
+    <path stroke="#492038" stroke-width="5" d="M70-38V159M196-38V159"/>
+    <path fill="#f3a456" d="M44 152H220L236 166H30Z"/>
+    <path fill="#331b33" d="M30 166H236V180H30Z"/>
+  </symbol>
+  <symbol id="flock" viewBox="0 0 360 138">
+    <use href="#bird" x="39" y="83"/><use href="#bird" x="133" y="107"/>
+    <use href="#bird" transform="translate(194 61) scale(.69)"/>
+    <use href="#bird" transform="translate(276 89) scale(.52)"/>
+  </symbol>
+  <symbol id="balloon" viewBox="0 0 190 215">
+    <path fill="#61283b" d="M70 150H76L85 182H105L114 150H120L110 184 107 199H82L80 184Z"/>
+    <path fill="#db3438" d="M73 165C-2 99 37 37 95 37S192 99 117 165Z"/>
+    <path fill="#ffbf62" d="M83 165C41 86 73 37 95 37S149 86 107 165Z"/>
+    <path fill="#fff09b" d="M92 165Q80 65 95 37Q110 65 98 165Z"/>
+    <path fill="#762544" d="M70 160H121L114 170H77Z"/>
+  </symbol>
+  <symbol id="farmhouse" viewBox="0 0 472 168" preserveAspectRatio="none">
+    <use href="#leaves" transform="translate(236 33) scale(.89)" fill="#bc4135"/>
+    <use href="#leaves" transform="translate(13 83) scale(.45)" fill="#812438"/>
+    <path fill="#522036" d="M0 159Q133 127 317 134L420 146 472 126V167Z"/>
+    <path fill="#fd9b4c" d="M121 88L182 39 239 88V152H121Z"/>
+    <path fill="#65253d" d="M239 87H351V151H239ZM156 104H202V154H156Z"/>
+    <path fill="#882037" d="M89 96L178 29H319L379 100H228L178 51 120 96Z"/>
+    <path fill="#ffdb72" d="M261 107h23v23h-23zM304 107h23v23h-23zM167 67h23v23h-23z"/>
+  </symbol>
+  <symbol id="stream" viewBox="0 0 532 198" preserveAspectRatio="none">
+    <path fill="url(#water) #ffcc7d" d="M226 0C497 42 103 55 352 88Q567 128 484 198H0C104 130 416 137 275 103C34 55 461 52 226 0Z"/>
+    <path fill="#fff398" d="M92 181L365 168 221 184ZM256 150L486 148 332 154ZM245 88L318 87 291 91Z"/>
+  </symbol>
+  <symbol id="poppies" viewBox="0 0 420 180" preserveAspectRatio="none">
+    <use href="#flower" transform="translate(41 124) scale(.54)"/>
+    <use href="#flower" transform="translate(105 97) scale(.8)"/>
+    <use href="#flower" transform="translate(162 135) scale(.64)"/>
+    <use href="#flower" transform="translate(226 78) rotate(-7)"/>
+    <use href="#flower" transform="translate(291 110) scale(.8)"/>
+    <use href="#flower" transform="translate(373 47) rotate(9)"/>
+  </symbol>
+</svg>

@@ -5,7 +5,7 @@ async page => {
         if (!passed) throw new Error(message);
     };
     const center = async selector => {
-        const box = await page.locator(selector).boundingBox();
+        const box = await (typeof selector === 'string' ? page.locator(selector) : selector).boundingBox();
         return [box.x + box.width / 2, box.y + box.height / 2];
     };
     const drag = async (from, to) => {
@@ -19,6 +19,7 @@ async page => {
         check(await page.isVisible('#controls') && actual === expected, `Expected ${expected}, got ${actual}`);
     };
 
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.reload();
     await drag(await center('[data-name=sun]'), [400, 335]);
@@ -37,6 +38,7 @@ async page => {
     const from = await center('#ring');
     const water = await center('[data-effect=phaser]');
     await page.click('#zones');
+    check(await page.isHidden('.zone span') && await page.isVisible('.zone svg'), 'Zones hid the art');
     await drag(from, water);
     await selection('Fish · Phaser');
     await page.click('#zones');
@@ -74,6 +76,33 @@ async page => {
         await page.click('#clear');
         await page.waitForFunction(() => window.probe.getValue().every(sample => sample === 0));
     }
+    // Move one playing voice through every landmark. No other voice can mask a silent drop.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    for (const mood of ['happy', 'sad', 'angry', 'nostalgic', 'serene', 'spooky']) {
+        await page.selectOption('#scene-selector', mood);
+        await page.waitForFunction(() => [...document.querySelectorAll('.zone use')].every(art =>
+            art.getBBox().width > 0 && art.parentElement.getAnimations().length > 0));
+        await page.locator('#sounds button').first().click();
+        const name = (await page.textContent('#selection')).split(' · ')[0];
+        for (const zone of await page.locator('.zone').all()) {
+            const effect = await zone.textContent();
+            await drag(await center('#ring'), await center(zone));
+            await selection(`${name} · ${effect}`);
+            await page.waitForFunction(() =>
+                document.querySelector('.zone.active use')?.getAnimations().length > 0 &&
+                window.probe.getValue().some(sample => Math.abs(sample) > 0.001));
+        }
+        await page.click('#play');
+        check(await page.locator('.zone use').evaluateAll(arts => arts.every(art => !art.getAnimations().length)),
+            'Landmark kept pulsing after pause');
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.click('#play');
+    await page.waitForFunction(() => window.probe.getValue().some(sample => Math.abs(sample) > 0.001));
+    check(await page.locator('#landscape').evaluate(el => !el.getAnimations({ subtree: true }).length),
+        'Reduced motion left a background animation running');
+    await page.click('#clear');
+    await page.emulateMedia({ reducedMotion: null });
     await page.evaluate(() => window.probe.dispose());
     check(!errors.length, errors.join('\n'));
     return 'Editor checks passed';

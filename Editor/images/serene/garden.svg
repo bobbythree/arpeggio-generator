@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#74bfc1"/><stop offset=".6" stop-color="#ffefcd"/>
+      <stop offset=".66" stop-color="#d0efce"/><stop offset=".67" stop-color="#86d4bc"/><stop offset="1" stop-color="#126879"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#428b91"/><stop offset="1" stop-color="#c3e7ce"/>
+    </linearGradient>
+    <linearGradient id="petal" x2="0" y2="1">
+      <stop stop-color="#fffad8"/><stop offset="1" stop-color="#ff6991"/>
+    </linearGradient>
+    <g id="roof">
+      <path fill="#c86245" d="M-59 0H59V56H-59Z"/>
+      <path fill="#fff2b9" d="M-46 13h18v31h-18zM-9 13H9v31H-9zM28 13h18v31H28z"/>
+      <path fill="#103d50" d="M-114-11Q-72 4 0-38Q72 4 114-11L86 8H-86Z"/>
+    </g>
+    <g id="cane">
+      <path stroke="#18565a" stroke-width="18" d="M0 0V360"/>
+      <path stroke="#91c194" stroke-width="3" d="M-10 76H10M-10 179H10M-10 280H10"/>
+      <path fill="#145759" d="M0 84Q-61 11-133 49Q-44 40 0 84M-3 81Q-68 21-123 113Q-73 67-3 81M-3 180Q46 112 99 148Q41 151-3 180M0 182Q59 130 101 230Q57 177 0 182M0 280Q-67 187-141 256Q-80 229 0 280M-16 264Q-69 214-100 317Q-61 262-16 264"/>
+    </g>
+    <path id="crane" fill="#fff8dc" d="M0 54L49 40Q26 13 29 0L76 34Q95 26 133 37L87 40Q71 59 52 46Z"/>
+    <path id="bud" fill="url(#petal) currentColor" d="M0 0Q-54-54 0-116Q54-54 0 0"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1400V600H0Z"/>
+  <path fill="#a7d5c2" d="M0 143L290 223Q381 59 504 205L614 240Q745 105 870 220Q1032 22 1201 166L1400 109V390H0Z"/>
+  <path fill="url(#mist)" d="M0 280Q149 95 366 246T790 293Q870 264 970 196T1257 216L1400 144V400H0Z"/>
+  <path fill="#ecf5db" opacity=".55" d="M0 232Q312 243 568 322L111 274ZM1400 215L585 328 1019 302 918 343 1400 280Z"/>
+  <path fill="#479d92" d="M0 202Q188 342 332 308T657 396H0ZM705 396Q848 353 962 341T1400 215V396Z"/>
+  <path fill="#185462" d="M0 305Q161 371 324 359T554 399H0ZM886 399Q1000 353 1141 355T1400 283V399Z"/>
+  <path fill="#eaffd7" opacity=".63" d="M0 403L652 399 1400 403 505 407ZM178 432L690 420 523 431ZM775 450L1287 437 1002 450ZM167 503L485 490 365 502ZM569 573L1143 552 865 574Z"/>
+  <symbol id="cranes" viewBox="0 0 370 138">
+    <use href="#crane" x="20" y="53"/><use href="#crane" transform="translate(133 86) scale(.8)"/>
+    <use href="#crane" transform="translate(244 42) scale(.65)"/>
+  </symbol>
+  <symbol id="moon" viewBox="0 0 180 180">
+    <circle cx="90" cy="99" r="81" fill="#ffefb0" opacity=".48"/>
+    <circle cx="90" cy="99" r="62" fill="#fffadb"/>
+    <path fill="#ffa481" d="M128 56Q144 119 66 146Q116 160 141 112Q151 81 128 56Z"/>
+  </symbol>
+  <symbol id="pagoda" viewBox="0 0 330 234" preserveAspectRatio="xMidYMax meet">
+    <path stroke="#164756" stroke-width="5" d="M165 23V94"/>
+    <use href="#roof" transform="translate(165 84) scale(.75)"/>
+    <use href="#roof" transform="translate(165 139)"/>
+    <use href="#roof" transform="translate(165 196) scale(1.25)"/>
+    <path fill="#113c4c" d="M0 234Q174 203 330 234Z"/>
+  </symbol>
+  <symbol id="bamboo" viewBox="0 0 390 360" preserveAspectRatio="none">
+    <use href="#cane" transform="translate(157 25) rotate(-11)"/>
+    <use href="#cane" transform="translate(276 0) rotate(2)"/>
+    <use href="#cane" transform="translate(373 57) rotate(8)"/>
+  </symbol>
+  <symbol id="stones" viewBox="0 0 360 198">
+    <ellipse cx="180" cy="180" rx="178" ry="13" fill="#195666"/>
+    <ellipse cx="180" cy="157" rx="120" ry="32" fill="#163c4a"/>
+    <ellipse cx="156" cy="111" rx="88" ry="27" fill="#306273" transform="rotate(7 156 111)"/>
+    <ellipse cx="198" cy="68" rx="56" ry="22" fill="#497b82" transform="rotate(-11 198 68)"/>
+    <path fill="#a8ceac" d="M84 146Q155 111 257 144Q173 127 84 146M82 97Q112 64 200 96Q127 76 82 97M151 64Q190 29 239 48Q187 40 151 64"/>
+  </symbol>
+  <symbol id="ripples" viewBox="0 0 540 198" preserveAspectRatio="none">
+    <g fill="none" stroke="#d4ffe0" stroke-width="4">
+      <ellipse cx="270" cy="108" rx="243" ry="59" opacity=".38"/>
+      <ellipse cx="270" cy="108" rx="166" ry="42" opacity=".64"/>
+      <ellipse cx="270" cy="108" rx="85" ry="21"/>
+    </g>
+    <path fill="#f4fff2" d="M270 40Q305 97 270 98Q235 97 270 40"/>
+  </symbol>
+  <symbol id="lotus" viewBox="0 0 350 198">
+    <path fill="#13565e" d="M0 162Q78 122 174 151Q279 119 350 155Q335 192 183 182L121 159 156 184Q25 194 0 162Z"/>
+    <g transform="translate(175 158)" color="#ff92ad">
+      <use href="#bud" transform="rotate(-67)"/><use href="#bud" transform="rotate(67)"/>
+      <use href="#bud" color="#ffcacc" transform="rotate(-35)"/><use href="#bud" color="#ffcacc" transform="rotate(35)"/>
+      <use href="#bud" color="#fffad8"/>
+    </g>
+  </symbol>
+</svg>
