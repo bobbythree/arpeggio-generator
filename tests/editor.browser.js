@@ -71,6 +71,16 @@ async page => {
 
     for (const mood of ['sad', 'angry', 'spooky', 'nostalgic', 'serene', 'happy']) {
         await page.selectOption('#scene-selector', mood);
+        check(await page.locator('#chords span').count() === 4, 'Missing chord progression');
+        check(await page.locator('#sounds button').count() === 4, 'Missing part');
+        await page.click('#arrange');
+        await page.waitForFunction(() => document.querySelector('#chords span.current'));
+        check(await page.locator('#sounds img').evaluateAll(images => images.every(img => img.naturalWidth)),
+            'Part artwork failed to load');
+        check(await page.evaluate(() => Number(document.querySelector('#bpm').textContent) ===
+            Math.round(Tone.getTransport().bpm.value)), 'Displayed tempo differs from audio');
+        await page.waitForFunction(() => document.querySelector('#chords span:nth-child(2).current'));
+        await page.click('#clear');
         for (const button of await page.locator('#sounds button').all()) await button.click();
         await page.waitForFunction(() => window.probe.getValue().some(sample => Math.abs(sample) > 0.001));
         await page.click('#clear');
@@ -82,6 +92,17 @@ async page => {
         await page.selectOption('#scene-selector', mood);
         await page.waitForFunction(() => [...document.querySelectorAll('.zone use')].every(art =>
             art.getBBox().width > 0 && art.parentElement.getAnimations().length > 0));
+        for (const zone of await page.locator('.zone').all()) {
+            const [effect, part] = (await zone.getAttribute('aria-label')).split(' · ');
+            await page.mouse.click(...await center(zone));
+            await selection(`${part} · ${effect}`);
+            await page.click('#remove');
+            check(await page.isDisabled('#clear'), 'Landmark created duplicate sounds');
+        }
+        const first = page.locator('.zone').first();
+        await first.press('Enter');
+        check(await page.isVisible('#controls'), 'Keyboard landmark activation failed');
+        await page.click('#clear');
         await page.locator('#sounds button').first().click();
         const name = (await page.textContent('#selection')).split(' · ')[0];
         for (const zone of await page.locator('.zone').all()) {

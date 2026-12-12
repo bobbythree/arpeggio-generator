@@ -17,6 +17,7 @@ export const steps = 8;
 const arps = new Set();
 let master;
 let nextStep = 0;
+let bar = 0;
 let playing = false;
 let generation = 0;
 let bpm = 120;
@@ -26,14 +27,15 @@ export function volumeFor(size) {
     return -36 + 24 * size;
 }
 
-export function addArp(object) {
-    const chord = moods[object.mood][object.chordName];
+export function addArp(object, arranged = false) {
+    const { chords } = moods[object.mood];
+    const root = Tone.Frequency(object.register);
     const arp = {
         synthName: object.synthName,
-        notes: chord.chordIntervalsSemiTones.map(interval =>
-            Tone.Frequency(chord.rootNote).transpose(interval).toFrequency()),
+        patterns: object.patterns,
+        notes: chords.map(chord => chord.tones.map(offset => root.transpose(offset).toFrequency())),
         size: 0.5,
-        startStep: nextStep,
+        startStep: arranged ? object.pickup : nextStep,
         dragging: false,
     };
     arps.add(arp);
@@ -71,15 +73,12 @@ export function moveArp(arp, effect, retime) {
     arp.dragging = false;
     if (retime) arp.startStep = nextStep;
     if (playing && !arp.synth) connect(arp);
-    if (arp.output?.mute) {
-        arp.output.mute = false;
-        arp.output.volume.value = volumeFor(arp.size);
-    }
 }
 
 export function beginMove(arp) {
     arp.dragging = true;
-    if (arp.output) arp.output.mute = true;
+    // Muting alone lets an old sustained note resume on a same-zone drop.
+    disconnect(arp);
 }
 
 export function setSize(arp, size) {
@@ -101,8 +100,17 @@ export function setTempo(value) {
     }
 }
 
-export function noteAt(arp, step) {
-    return arp.notes[(step - arp.startStep + steps) % steps];
+// Only the rhythm rotates on a drop. Harmony stays on the global bar so
+// layers dropped at different times still follow the same changes.
+export function noteAt(arp, step, measure) {
+    const pattern = arp.patterns[measure % arp.patterns.length];
+    const index = (step - arp.startStep + steps) % steps;
+    const frequency = arp.notes[measure][pattern[index]];
+    if (frequency === undefined) return;
+    let length = 1;
+    while (step + length < steps && pattern[(index + length) % steps] === '-') length++;
+    const velocity = step === 0 ? 0.95 : step % 2 === 0 ? 0.78 : 0.63;
+    return { frequency, length, velocity };
 }
 
 // Schedule one eighth at a time. Moving an object can then retime it without
@@ -110,15 +118,21 @@ export function noteAt(arp, step) {
 function tick(time) {
     if (!playing) return;
     const step = nextStep;
+    const measure = bar;
+    const attacks = new Map();
     nextStep = (step + 1) % steps;
+    if (nextStep === 0) bar = (bar + 1) % 4;
     for (const arp of arps) {
-        const note = noteAt(arp, step);
+        const note = noteAt(arp, step, measure);
         if (arp.dragging || note === undefined) continue;
-        arp.synth.triggerAttackRelease(note, '8n', time);
+        const duration = (note.length - 0.12) * 30 / bpm;
+        arp.synth.triggerAttackRelease(note.frequency, duration, time, note.velocity);
+        // A move or synth change during the scheduling lookahead discards this voice.
+        attacks.set(arp.synth, note);
     }
     const current = generation;
     Tone.getDraw().schedule(() => {
-        if (generation === current) onStep(step);
+        if (generation === current) onStep(step, measure, attacks);
     }, time);
 }
 
@@ -145,6 +159,9 @@ export function stop(reset = false) {
     generation++;
     playing = false;
     if (master) Tone.getTransport().stop();
-    if (reset) nextStep = 0;
+    if (reset) {
+        nextStep = 0;
+        bar = 0;
+    }
     for (const arp of arps) disconnect(arp);
 }

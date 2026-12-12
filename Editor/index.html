@@ -16,7 +16,10 @@
             <button id="play" aria-label="Play" title="Play or pause (space)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12 7 20Z"/></svg>
             </button>
-            <div id="beats" aria-hidden="true"></div>
+            <div class="timeline">
+                <div id="chords" aria-label="Chord progression"></div>
+                <div id="beats" aria-hidden="true"></div>
+            </div>
             <div class="tempo">
                 <button id="slower" aria-label="Decrease tempo">−</button>
                 <span><b id="bpm">120</b> BPM</span>
@@ -43,8 +46,8 @@
         <div id="sounds"></div>
         <div class="details">
             <div id="hint">
-                <h2>Build a loop</h2>
-                <p>Move sounds into zones to add effects.</p>
+                <button id="arrange">Play full loop</button>
+                <p>Tap a landmark to add a sound.</p>
             </div>
             <div id="controls" hidden>
                 <div class="row">

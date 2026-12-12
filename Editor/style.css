@@ -16,6 +16,7 @@ body {
     height: 100dvh;
     display: grid;
     grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
     user-select: none;
 }
@@ -66,8 +67,14 @@ select { color: white; padding: 0 10px; }
 }
 #play:hover { background: #9dffe6; }
 #play svg { width: 23px; fill: currentColor; }
-#beats { gap: 5px; }
-#beats i { width: 10px; height: 20px; border-radius: 4px; background: #344564; }
+.timeline { width: 180px; }
+#chords { display: flex; color: var(--subtle); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+#chords span { flex: 1; text-align: center; }
+#chords .current { color: var(--mint); }
+#beats { gap: 4px; }
+#arrange { background: var(--mint); color: var(--panel); height: 36px; }
+#arrange:hover { background: #a3ffe4; }
+#beats i { flex: 1; height: 10px; border-radius: 4px; background: #344564; }
 #beats i:nth-child(odd) { background: #617495; }
 #beats .current:nth-child(n) { background: var(--mint); box-shadow: 0 0 12px #64f0cb88; }
 .tempo { gap: 2px; border: 1px solid var(--border); border-radius: 12px; }
@@ -191,20 +198,23 @@ p { margin-top: 5px; color: var(--subtle); line-height: 1.4; font-size: 14px; }
     header, footer { padding: 12px 16px; gap: 12px; }
     .mood span, .library { display: none; }
     .transport { gap: 10px; }
-    #beats i { width: 7px; }
+    .timeline { width: 152px; }
+    #chords { font-size: 10px; }
     header button { padding: 0 9px; }
     #sounds { gap: 8px; }
     footer { justify-content: space-evenly; min-height: 116px; }
 }
-@media (max-width: 810px) {
+@media (max-width: 890px) {
     h1 { font-size: 0; gap: 0; }
-    #beats { display: none; }
+    .timeline { width: 130px; }
+    .transport { gap: 6px; }
 }
 @media (max-width: 670px) {
     header { flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 12px; }
     h1 { display: none; }
     .transport { order: 1; width: 100%; justify-content: space-between; }
-    #beats { display: flex; }
+    .timeline { width: min(44vw, 190px); flex-shrink: 1; }
+    .tempo, #play { flex-shrink: 0; }
     #play { width: 40px; height: 40px; }
     #zones { margin-left: auto; }
     header button, select { font-size: 13px; height: 36px; gap: 4px; }
@@ -212,7 +222,7 @@ p { margin-top: 5px; color: var(--subtle); line-height: 1.4; font-size: 14px; }
     #sounds button { width: min(22vw, 90px); height: 68px; gap: 0; font-size: 12px; }
     #sounds img { height: 40px; }
     .details { width: 100%; min-height: 68px; text-align: center; }
-    #hint { padding-top: 6px; }
+    #hint { padding-top: 2px; }
     #hint h2 { font-size: 15px; }
     #hint p { font-size: 13px; }
     #controls { display: flex; justify-content: center; gap: 10px; }
@@ -230,4 +240,35 @@ p { margin-top: 5px; color: var(--subtle); line-height: 1.4; font-size: 14px; }
     .row + .row { margin-top: 2px; }
     .row button, .row select { height: 30px; }
     .zone span { margin-top: 3px; padding: 4px 8px; }
+}
+
+#sounds :is([data-name=kid], [data-name=swing], [data-name=tree-02], [data-name=birds], [data-name=buddha], [data-name=om]) img {
+    filter: drop-shadow(0 0 3px #ffefbf);
+}
+
+@media (max-width: 365px) {
+    .timeline { min-width: 0; }
+    .tempo span { width: 52px; }
+    .tempo button { width: 28px; }
+    #chords { font-size: 9px; }
+    #sounds button { width: calc((100vw - 40px) / 4); }
+    #controls { gap: 4px; }
+}
+
+@media (min-width: 671px) and (max-width: 740px) {
+    h1 { display: none; }
+    header { gap: 6px; padding-inline: 8px; }
+}
+@media (min-width: 568px) and (max-width: 670px) and (max-height: 500px) {
+    header { flex-wrap: nowrap; gap: 5px; }
+    .transport { width: auto; order: 0; }
+    .timeline { width: 135px; }
+    .tempo span { width: 54px; }
+    .tempo button { width: 26px; }
+    #zones svg, #clear svg { display: none; }
+    footer { flex-direction: row; }
+    #sounds button { width: 65px; }
+    .details { width: 235px; min-height: 62px; }
+    #controls { display: block; }
+    .row:first-child { flex-direction: row; justify-content: space-between; }
 }

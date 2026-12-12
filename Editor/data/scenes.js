@@ -5,6 +5,7 @@ function zone(landmark, effect, x, y, width, height, motion) {
 
 function scene(mood, artwork, effectors) {
     return {
+        name: mood,
         backgroundImage: `./images/${mood}/${artwork}.svg`,
         particles: `./images/particles/${mood}-particle.png`,
         effectors,

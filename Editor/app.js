@@ -1,4 +1,5 @@
 import { scenes, effectAt } from './data/scenes.js';
+import { moods } from './data/moods-chords.js';
 import { arpObjects } from './data/arpObjects.js';
 import * as audio from './audio/arpeggiator.js';
 import { createBackground, highlight, updateFilter, effectLabels } from './utils/background.js';
@@ -15,6 +16,7 @@ scene.append(app.view);
 const background = createBackground(app, audio.steps);
 const sprites = [];
 let mood;
+let parts;
 let selected;
 let playing = false;
 let paused = false;
@@ -34,14 +36,16 @@ for (const name of Object.keys(scenes)) byId('scene-selector').add(new Option(ti
 for (const name of audio.synthNames) byId('synth').add(new Option(synthLabels[name], name));
 for (let i = 0; i < audio.steps; i++) byId('beats').append(document.createElement('i'));
 
-function drawStep(step) {
+function drawStep(step, bar, attacks = new Map()) {
+    [...byId('chords').children].forEach((label, i) => label.classList.toggle('current', i === bar));
     const sounding = new Set();
     [...byId('beats').children].forEach((beat, i) => beat.classList.toggle('current', i === step));
     for (const sprite of sprites) {
-        if (step >= 0 && !sprite.arp.dragging && audio.noteAt(sprite.arp, step) !== undefined) {
-            sprite.pulse = 1;
-            sounding.add(sprite.effect);
-        }
+        const note = attacks.get(sprite.arp.synth);
+        if (!note || sprite.arp.dragging) continue;
+        sprite.pulse = note.velocity;
+        sounding.add(sprite.effect);
+        background.accent(sprite, note);
     }
     background.drawStep(step, sounding);
 }
@@ -86,8 +90,15 @@ function pause(reset = false) {
 }
 
 function togglePlay() {
-    if (playing) pause();
-    else play();
+    if (playing) return pause();
+    if (!sprites.length) {
+        for (const [name, part] of parts) {
+            const area = mood.effectors.find(zone => zone.effect === part.zones[0]);
+            addSound(name, area ? centerOf(area) : { x: 50, y: 50 }, true);
+        }
+        select(null);
+    }
+    play();
 }
 
 function setTempo(value) {
@@ -100,10 +111,31 @@ function loadScene(name) {
     clearScene();
     scene.dataset.mood = name;
     mood = scenes[name];
+    parts = Object.entries(arpObjects).filter(([, part]) => part.mood === name);
     background.show(mood);
+    for (const zone of byId('landscape').children) {
+        const effect = zone.dataset.effect;
+        const sound = title(landmarkSound(effect));
+        zone.setAttribute('aria-label', `${effectLabels[effect]} · ${sound}`);
+        zone.setAttribute('role', 'button');
+        zone.tabIndex = 0;
+        zone.onclick = () => playLandmark(effect);
+        zone.onkeydown = event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.repeat) playLandmark(effect);
+        };
+    }
+    const score = moods[name];
+    setTempo(score.bpm);
+    byId('chords').replaceChildren(...score.chords.map(chord => {
+        const label = document.createElement('span');
+        label.textContent = chord.name;
+        return label;
+    }));
     byId('sounds').replaceChildren();
-    for (const [key, object] of Object.entries(arpObjects)) {
-        if (object.mood !== name) continue;
+    for (const [key, object] of parts) {
         const button = document.createElement('button');
         button.dataset.name = key;
         const image = new Image();
@@ -111,7 +143,7 @@ function loadScene(name) {
         image.draggable = false;
         image.alt = '';
         button.append(image, title(key));
-        button.title = `Add ${title(key)} · ${object.chordName}`;
+        button.title = `Add ${title(key)} · ${synthLabels[object.synthName]}`;
         button.addEventListener('click', event => {
             if (event.detail === 0) addSound(key, tapPosition());
         });
@@ -143,21 +175,23 @@ function removeSound() {
     if (!sprites.length) pause(true);
 }
 
+function centerOf(area) {
+    return { x: area.x + area.width / 2, y: area.y + area.height / 2 };
+}
+
 function tapPosition() {
-    const slots = [{ x: 50, y: 50 }, ...mood.effectors.map(area => ({
-        x: area.x + area.width / 2, y: area.y + area.height / 2,
-    }))];
+    const slots = [{ x: 50, y: 50 }, ...mood.effectors.map(centerOf)];
     return slots.find(p => !sprites.some(s => Math.hypot(s.pos.x - p.x, s.pos.y - p.y) < 8))
         ?? { x: 10 + Math.random() * 80, y: 10 + Math.random() * 80 };
 }
 
-function addSound(name, pos) {
+function addSound(name, pos, arranged = false) {
     const object = arpObjects[name];
     const sprite = PIXI.Sprite.from(object.image);
     sprite.anchor.set(0.5);
     sprite.name = name;
     sprite.pos = pos;
-    sprite.arp = audio.addArp(object);
+    sprite.arp = audio.addArp(object, arranged);
     sprite.pulse = 0;
     sprites.push(sprite);
     app.stage.addChild(sprite);
@@ -165,9 +199,11 @@ function addSound(name, pos) {
         if (!sprite.destroyed) layout(sprite);
     });
     layout(sprite);
-    applyZone(sprite, true);
-    select(sprite);
-    if (!playing && !paused) play();
+    applyZone(sprite, !arranged);
+    if (!arranged) {
+        select(sprite);
+        if (!playing && !paused) play();
+    }
 }
 
 function applyZone(sprite, retime) {
@@ -210,6 +246,12 @@ function select(sprite) {
     selected = sprite;
     updateRing();
     byId('clear').disabled = sprites.length === 0;
+    byId('arrange').hidden = sprites.length !== 0;
+    if (!sprite) {
+        byId('hint').querySelector('p').textContent = sprites.length
+            ? 'Select a sound to edit it or drag it to another landmark.'
+            : 'Tap a landmark to add a sound.';
+    }
     byId('hint').hidden = !!sprite;
     byId('controls').hidden = !sprite;
     const effect = highlight(mood, sprite?.pos);
@@ -273,23 +315,44 @@ function moveTo({ sprite, offset }, event) {
     select(sprite);
 }
 
+function landmarkSound(effect) {
+    return parts.find(([, part]) => part.zones.includes(effect))[0];
+}
+
+function playLandmark(effect) {
+    const existing = sprites.findLast(sprite => sprite.effect === effect);
+    if (existing) return select(existing);
+    const zone = mood.effectors.find(area => area.effect === effect);
+    addSound(landmarkSound(effect), centerOf(zone));
+}
+
 const cancelMove = enableDrag(app.view, {
     pick(event) {
         const sprite = hit(event);
-        select(sprite);
-        if (!sprite) return;
         const p = pointer(event);
+        select(sprite);
+        if (!sprite) {
+            const effect = effectAt(mood, p.x, p.y);
+            return effect && { effect };
+        }
         return { sprite, origin: sprite.pos, offset: { x: sprite.pos.x - p.x, y: sprite.pos.y - p.y } };
     },
     begin({ sprite }) {
+        if (!sprite) return;
         audio.beginMove(sprite.arp);
         sprite.alpha = 0.76;
         app.stage.addChild(sprite);
         sprites.splice(sprites.indexOf(sprite), 1);
         sprites.push(sprite);
     },
-    move: moveTo,
+    move(target, event) {
+        if (target.sprite) moveTo(target, event);
+    },
     end(target, event, moved, cancelled) {
+        if (target.effect) {
+            if (!moved && !cancelled) playLandmark(target.effect);
+            return;
+        }
         if (!moved) return;
         const { sprite, origin } = target;
         if (cancelled) sprite.pos = origin;
@@ -302,7 +365,9 @@ const cancelMove = enableDrag(app.view, {
 });
 
 app.view.addEventListener('pointermove', event => {
-    app.view.style.cursor = event.buttons ? 'grabbing' : hit(event) ? 'grab' : 'default';
+    const p = pointer(event);
+    const landmark = effectAt(mood, p.x, p.y);
+    app.view.style.cursor = event.buttons ? 'grabbing' : hit(event) ? 'grab' : landmark ? 'pointer' : 'default';
 });
 app.view.addEventListener('wheel', event => {
     const sprite = hit(event);
@@ -314,6 +379,7 @@ app.view.addEventListener('wheel', event => {
 
 byId('scene-selector').onchange = event => loadScene(event.target.value);
 byId('play').onclick = togglePlay;
+byId('arrange').onclick = togglePlay;
 byId('clear').onclick = clearScene;
 byId('slower').onclick = () => setTempo(tempo - 5);
 byId('faster').onclick = () => setTempo(tempo + 5);

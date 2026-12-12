@@ -1,3 +1,4 @@
+import { createAtmosphere } from './atmosphere.js';
 import { effectAt } from '../data/scenes.js';
 
 export const effectLabels = {
@@ -12,7 +13,7 @@ const filters = {
     delay: () => new PIXI.filters.RGBSplitFilter([-5, 0], [0, 0], [5, 0]),
     distortion: () => new PIXI.filters.GlitchFilter({ slices: 6, offset: 7 }),
     phaser: () => new PIXI.filters.RGBSplitFilter([0, -4], [0, 0], [0, 4]),
-    vibrato: () => new PIXI.filters.AsciiFilter(4),
+    vibrato: () => new PIXI.filters.GlowFilter({ distance: 8, outerStrength: 2, color: 0xff98db }),
 };
 
 export function updateFilter(sprite, effect) {
@@ -69,8 +70,10 @@ export function createBackground(app, steps) {
         dot.v = Math.random();
         dot.strength = Math.random() * 0.35 + 0.2;
     }
+    const atmosphere = createAtmosphere(app);
     let currentStep = -1;
     app.ticker.add(delta => {
+        atmosphere.draw(delta / 60, allowMotion.matches);
         for (const dot of layer.children) {
             const lit = allowMotion.matches && dot.step === currentStep;
             if (dot.lit !== lit) {
@@ -83,7 +86,9 @@ export function createBackground(app, steps) {
         }
     });
     return {
+        accent: atmosphere.accent,
         show(scene) {
+            atmosphere.show(scene.name);
             showScene(scene);
             const texture = PIXI.Texture.from(scene.particles);
             for (const dot of layer.children) {
@@ -94,6 +99,7 @@ export function createBackground(app, steps) {
         // Reuse the audio draw callback so scene accents never run on a separate clock.
         drawStep(step, sounding) {
             currentStep = step;
+            if (step < 0) atmosphere.reset();
             for (const zone of landscape.children) {
                 const art = zone.querySelector('use');
                 if (step < 0 || !allowMotion.matches) {
