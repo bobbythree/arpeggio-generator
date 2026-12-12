@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1400 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#499af1"/><stop offset=".6" stop-color="#78dcff"/><stop offset="1" stop-color="#fff2bb"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#269acd"/><stop offset=".24" stop-color="#35d6d6"/><stop offset="1" stop-color="#1070b9"/>
+    </linearGradient>
+    <linearGradient id="foam" x2="0" y2="1">
+      <stop stop-color="#fffdf5"/><stop offset="1" stop-color="#d2f6ff"/>
+    </linearGradient>
+    <g id="cloud">
+      <path fill="url(#foam)" d="M0 79Q8 61 40 64Q42 30 83 37C99 -17 171 -7 175 44Q212 32 224 63Q259 60 270 79Q120 91 0 79Z"/>
+      <path fill="#fff" opacity=".7" d="M70 92Q150 86 299 90Q244 97 70 92"/>
+    </g>
+    <g id="bird" fill="none" stroke="#215684" stroke-width="3" stroke-linecap="round">
+      <path d="M0 0Q12 1 17 11Q26 0 38 2"/>
+    </g>
+    <g id="isle">
+      <path fill="#268a95" d="M0 36Q44 24 70 26Q85 -4 104 16Q116 3 131 18Q149 -4 169 25L223 36Z"/>
+      <path fill="#48bfa0" d="M25 36Q44 12 66 27Q71 14 87 25Q94 5 112 29Q134 17 148 32L225 36Z"/>
+      <path fill="#ffdd94" d="M0 36Q120 25 245 36L198 39H0Z"/>
+    </g>
+    <g id="palm">
+      <path d="M-8 0Q6 -80 53 -133Q16 -74 9 0" fill="#285266"/>
+      <path fill="#157678" d="M50 -127Q0 -117 -34 -73Q-28 -125 29 -133Q-20 -147 -54 -125Q-6 -178 44 -145Q40 -182 7 -210Q61 -197 60 -151Q90 -198 148 -172Q104 -175 74 -138Q142 -154 166 -102Q107 -133 78 -121Q114 -105 112 -61Q90 -97 50 -127"/>
+      <path fill="#31ab87" d="M48 -137Q1 -157 -54 -125Q-6 -178 48 -137M60 -142Q90 -198 148 -172Q104 -180 60 -142M65 -127Q128 -163 166 -102Q130 -134 65 -127"/>
+    </g>
+    <pattern id="waves" width="315" height="73" patternUnits="userSpaceOnUse">
+      <path fill="#c3fff6" opacity=".57" d="M8 20Q44 15 132 20Q76 24 8 20M146 15L199 13L185 17ZM205 54Q249 49 305 54Q246 58 205 54M30 63L79 61L64 65Z"/>
+      <path fill="#125ead" opacity=".19" d="M65 42Q154 33 218 42Q143 49 65 42M264 28L310 30L287 34Z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1400V400H0Z"/>
+  <use xlink:href="#cloud" transform="translate(150 115) scale(1.12)"/>
+  <use xlink:href="#cloud" transform="translate(944 97) scale(1.23)"/>
+  <use xlink:href="#cloud" transform="translate(445 233) scale(.55)" opacity=".8"/>
+  <use xlink:href="#cloud" transform="translate(1280 221) scale(.94)"/>
+  <use xlink:href="#cloud" transform="translate(-112 177) scale(.8)"/>
+  <use xlink:href="#bird" transform="translate(706 131) rotate(-11)"/>
+  <use xlink:href="#bird" transform="translate(765 107) scale(.7) rotate(13)"/>
+  <use xlink:href="#bird" transform="translate(756 154) scale(.47)"/>
+  <path fill="#a2dee0" d="M0 350L209 310Q281 321 358 359L490 339L678 385L816 371Q950 313 1014 334L1193 298L1400 330V400H0Z"/>
+  <path fill="#67c4d2" d="M0 306Q161 263 295 354L381 350L570 396H0ZM864 396L1012 361L1106 369Q1267 259 1400 311V399Z"/>
+  <path fill="#3aa1b9" d="M0 334Q141 310 345 396H0ZM1014 396Q1160 373 1234 331L1400 330V398Z"/>
+  <path fill="url(#sea)" d="M0 396H1400V600H0Z"/>
+  <path fill="#a5ffff" opacity=".5" d="M0 397Q617 405 1400 397V402L657 411L0 401Z"/>
+  <path fill="url(#waves)" d="M0 402H1400V600H0Z"/>
+  <use xlink:href="#isle" transform="translate(865 377) scale(.6)"/>
+  <use xlink:href="#palm" transform="translate(90 390) scale(.83)"/>
+  <use xlink:href="#palm" transform="translate(52 392) scale(-.59 .59)"/>
+  <use xlink:href="#isle" transform="translate(-104 340) scale(1.6)"/>
+  <use xlink:href="#palm" transform="translate(1323 392) scale(-.56 .56)"/>
+  <use xlink:href="#isle" transform="translate(1430 351) scale(-1.27 1.27)"/>
+</svg>

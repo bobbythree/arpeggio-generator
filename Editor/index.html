@@ -1,30 +1,72 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Drag and Drop Scene Editor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arpeggio · Mood loop studio</title>
+    <link rel="icon" href="./images/happy/happy-sun.png">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.1.3/Tone.js" integrity="sha512-l/S587UA2X7JyCkDqZiEX+4OC6Hp8FC0PE1MFi3+KFLk3n1lxQAtSq8YTZ4ig2YFpJal2Jhz3H3iIFyv3KScFA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
-    <div id="icon-container"></div>
-    <div id="scene"></div>
-    <div id="control-panel">
-        <select id="scene-selector">
-            <!-- Options will be populated dynamically -->
-        </select>
-        <button id="start-button">Start</button>
-        <button id="pause-button">Pause</button>
-        <button id="clear-button">Clear</button>
-        <div id="debug-info"></div>
-        <div id="mouse-coordinates">X: 0, Y: 0</div>
-        <div>
-            <label for="debug-checkbox">Debug Mode</label>
-            <input type="checkbox" id="debug-checkbox">
+    <header>
+        <h1><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 16v5M10 9v18M17 4v28M24 10v16M31 15v6"/></svg>Arpeggio</h1>
+        <label class="mood"><span>Mood</span><select id="scene-selector" aria-label="Mood"></select></label>
+        <div class="transport">
+            <button id="play" aria-label="Play" title="Play or pause (space)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12 7 20Z"/></svg>
+            </button>
+            <div id="beats" aria-hidden="true"></div>
+            <div class="tempo">
+                <button id="slower" aria-label="Decrease tempo">−</button>
+                <span><b id="bpm">120</b> BPM</span>
+                <button id="faster" aria-label="Increase tempo">+</button>
+            </div>
         </div>
-    </div>
-
+        <button id="zones" aria-pressed="true" title="Show or hide effect zones (D)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Zones
+        </button>
+        <button id="clear" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Clear
+        </button>
+    </header>
+    <main id="scene" aria-label="Loop scene">
+        <div id="guides"></div>
+        <div id="ring" hidden></div>
+        <output id="error" role="alert" hidden></output>
+    </main>
+    <footer>
+        <div class="library">
+            <h2>Sounds</h2>
+            <p>Drag or tap to add</p>
+        </div>
+        <div id="sounds"></div>
+        <div class="details">
+            <div id="hint">
+                <h2>Build a loop</h2>
+                <p>Move sounds into zones to add effects.</p>
+            </div>
+            <div id="controls" hidden>
+                <div class="row">
+                    <strong id="selection"></strong>
+                    <select id="synth" aria-label="Instrument"></select>
+                </div>
+                <div class="row">
+                    <button id="smaller" aria-label="Smaller and quieter">−</button>
+                    <span id="volume"></span>
+                    <button id="larger" aria-label="Larger and louder">+</button>
+                    <button id="rotate" aria-label="Rotate" title="Rotate">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0 -2 7M20 4v7h-7"/></svg>
+                    </button>
+                    <button id="remove" aria-label="Remove sound" title="Remove sound">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.0/pixi.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/pixi-filters@latest/dist/browser/pixi-filters.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pixi-filters@5.3.0/dist/browser/pixi-filters.min.js"></script>
     <script type="module" src="app.js"></script>
 </body>
 </html>
