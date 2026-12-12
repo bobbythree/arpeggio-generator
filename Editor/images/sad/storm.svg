@@ -16,10 +16,10 @@
     <pattern id="rainfall" width="109" height="133" patternUnits="userSpaceOnUse">
       <path stroke="#bbe4ff" opacity=".28" d="M33 5l-9 25m72 34-14 37m-20-52-8 21m-8 33-6 17"/>
     </pattern>
-    <pattern id="windows" width="17" height="20" patternUnits="userSpaceOnUse">
-      <path fill="#f4b99f" d="M0 0h4v6H0zM9 10h4v6H9z"/>
-      <path fill="#7590c0" d="M9 0h4v6H9z"/>
-    </pattern>
+    <g id="windows">
+      <path fill="#f4b99f" d="M0 0h5v8H0zM11 15h5v8h-5zM22 0h5v8h-5zM0 30h5v8H0zM22 30h5v8h-5z"/>
+      <path fill="#7590c0" d="M11 0h5v8h-5zM0 15h5v8H0zM11 30h5v8h-5z"/>
+    </g>
     <path id="city" d="M0 174V138H42V89H81V112H113V63H152V130H175V40H216V96H251V70H268V38H307V120H335V52H365V78H393V13H430V91H463V41H500V174Z"/>
     <path id="ripple" d="M0 0l43-2 33 2-29 3 21 3-42 1 17-4Z"/>
   </defs>
@@ -43,7 +43,7 @@
     <path fill="#fff8ea" d="M178 36L99 113H157L120 187 225 96 157 105 194 31ZM204 119L257 161 246 135 314 186 230 110 244 141Z"/>
   </symbol>
   <symbol id="lighthouse" viewBox="0 0 420 200" preserveAspectRatio="none">
-    <path fill="url(#beam)" d="M158 68L415 0V134L158 80Z"/>
+    <path fill="url(#beam) #ffe6a985" d="M158 68L415 0V134L158 80Z"/>
     <path fill="#151f40" d="M103 176L124 87H111V79H121V56H112L145 35 178 56H169V79H178V87H165L180 189Z"/>
     <path fill="#ffe5ab" d="M129 60H161V79H129Z"/>
     <path fill="#dba5ac" d="M132 89H154L167 170H116Z"/>
@@ -52,7 +52,11 @@
   </symbol>
   <symbol id="skyline" viewBox="0 0 500 174" preserveAspectRatio="none">
     <use href="#city" fill="#1b2449"/>
-    <use href="#city" fill="url(#windows)" opacity=".86"/>
+    <use href="#windows" x="48" y="97"/><use href="#windows" x="119" y="71"/>
+    <use href="#windows" x="182" y="47"/><use href="#windows" x="182" y="92"/>
+    <use href="#windows" x="274" y="49"/><use href="#windows" x="274" y="94"/>
+    <use href="#windows" x="339" y="59"/><use href="#windows" x="398" y="24"/>
+    <use href="#windows" x="398" y="69"/><use href="#windows" x="469" y="52"/>
     <path fill="#151e41" d="M0 179V163H64V132H117V158H194V121H231V154H320V100H353V148H425V119H504V179Z"/>
   </symbol>
   <symbol id="swell" viewBox="0 0 730 180" preserveAspectRatio="none">

@@ -42,6 +42,16 @@ test('every effect has its own landmark with an unambiguous drop target', () => 
     }
 });
 
+test('landmark fills stay visible if the browser cannot resolve an external SVG paint server', () => {
+    for (const { backgroundImage } of Object.values(scenes)) {
+        const art = readFileSync(new URL('../Editor/' + backgroundImage, import.meta.url), 'utf8');
+        // WebKit can report a nonempty bounding box even when the fill disappears.
+        for (const [block] of art.matchAll(/<(defs|symbol)\b[^>]*>[\s\S]*?<\/\1>/g)) {
+            assert.doesNotMatch(block, /fill="url\(#[^)]+\)"/, backgroundImage);
+        }
+    }
+});
+
 test('zone boundaries follow the artwork, including both ends of the ocean', () => {
     for (const scene of Object.values(scenes)) {
         assert.equal(effectAt(scene, 50, 50), undefined);

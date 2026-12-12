@@ -27,6 +27,7 @@ Each landmark moves on its own and pulses when a sound there plays a note. A ban
 ## Editing and verification
 
 - Each mood SVG contains the base landscape and a named `<symbol>` per playable landmark. In `Editor/data/scenes.js`, use `zone(symbolId, effect, x, y, width, height, motion)`. Coordinates are percentages measured from the top left. The symbol, guide and hit test share the same bounds. Keep zones separate, use each effect once per mood and leave the center dry.
+- Include a fallback color for gradient fills inside symbols and their shared shapes, e.g. `fill="url(#foam) #ecfbff"`. Check the result visually in WebKit. A missing fill can still pass geometry checks.
 - Choose an ambient animation from `Editor/style.css`. Move the artwork inside the target so a resting sound never changes effects as the scene moves.
 - Assign each sound a chord from `Editor/data/moods-chords.js` and an instrument from `Editor/audio/arpeggiator.js` in `Editor/data/arpObjects.js`.
 - Run `node --test tests/*.test.mjs` with Node 22.7+ for the asset, timing, routing and drag checks. No package install is required.

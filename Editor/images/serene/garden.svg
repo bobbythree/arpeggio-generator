@@ -21,7 +21,7 @@
       <path fill="#145759" d="M0 84Q-61 11-133 49Q-44 40 0 84M-3 81Q-68 21-123 113Q-73 67-3 81M-3 180Q46 112 99 148Q41 151-3 180M0 182Q59 130 101 230Q57 177 0 182M0 280Q-67 187-141 256Q-80 229 0 280M-16 264Q-69 214-100 317Q-61 262-16 264"/>
     </g>
     <path id="crane" fill="#fff8dc" d="M0 54L49 40Q26 13 29 0L76 34Q95 26 133 37L87 40Q71 59 52 46Z"/>
-    <path id="bud" fill="url(#petal)" d="M0 0Q-54-54 0-116Q54-54 0 0"/>
+    <path id="bud" fill="url(#petal) currentColor" d="M0 0Q-54-54 0-116Q54-54 0 0"/>
   </defs>
   <path fill="url(#sky)" d="M0 0H1400V600H0Z"/>
   <path fill="#a7d5c2" d="M0 143L290 223Q381 59 504 205L614 240Q745 105 870 220Q1032 22 1201 166L1400 109V390H0Z"/>
@@ -68,10 +68,10 @@
   </symbol>
   <symbol id="lotus" viewBox="0 0 350 198">
     <path fill="#13565e" d="M0 162Q78 122 174 151Q279 119 350 155Q335 192 183 182L121 159 156 184Q25 194 0 162Z"/>
-    <g transform="translate(175 158)">
+    <g transform="translate(175 158)" color="#ff92ad">
       <use href="#bud" transform="rotate(-67)"/><use href="#bud" transform="rotate(67)"/>
-      <use href="#bud" transform="rotate(-35)"/><use href="#bud" transform="rotate(35)"/>
-      <use href="#bud"/>
+      <use href="#bud" color="#ffcacc" transform="rotate(-35)"/><use href="#bud" color="#ffcacc" transform="rotate(35)"/>
+      <use href="#bud" color="#fffad8"/>
     </g>
   </symbol>
 </svg>

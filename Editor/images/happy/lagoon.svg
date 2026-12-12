@@ -10,7 +10,7 @@
       <stop stop-color="#fffdf5"/><stop offset="1" stop-color="#d2f6ff"/>
     </linearGradient>
     <g id="cloud">
-      <path fill="url(#foam)" d="M0 79Q8 61 40 64Q42 30 83 37C99 -17 171 -7 175 44Q212 32 224 63Q259 60 270 79Q120 91 0 79Z"/>
+      <path fill="url(#foam) #ecfbff" d="M0 79Q8 61 40 64Q42 30 83 37C99 -17 171 -7 175 44Q212 32 224 63Q259 60 270 79Q120 91 0 79Z"/>
       <path fill="#fff" opacity=".7" d="M70 92Q150 86 299 90Q244 97 70 92"/>
     </g>
     <g id="bird" fill="none" stroke="#215684" stroke-width="3" stroke-linecap="round">
@@ -26,10 +26,14 @@
       <path fill="#157678" d="M50 -127Q0 -117 -34 -73Q-28 -125 29 -133Q-20 -147 -54 -125Q-6 -178 44 -145Q40 -182 7 -210Q61 -197 60 -151Q90 -198 148 -172Q104 -175 74 -138Q142 -154 166 -102Q107 -133 78 -121Q114 -105 112 -61Q90 -97 50 -127"/>
       <path fill="#31ab87" d="M48 -137Q1 -157 -54 -125Q-6 -178 48 -137M60 -142Q90 -198 148 -172Q104 -180 60 -142M65 -127Q128 -163 166 -102Q130 -134 65 -127"/>
     </g>
-    <pattern id="wavelets" width="315" height="73" patternUnits="userSpaceOnUse">
+    <g id="wavelets">
       <path fill="#c3fff6" opacity=".57" d="M8 20Q44 15 132 20Q76 24 8 20M146 15L199 13L185 17ZM205 54Q249 49 305 54Q246 58 205 54M30 63L79 61L64 65Z"/>
       <path fill="#125ead" opacity=".19" d="M65 42Q154 33 218 42Q143 49 65 42M264 28L310 30L287 34Z"/>
-    </pattern>
+    </g>
+    <g id="row">
+      <use href="#wavelets"/><use href="#wavelets" x="315"/><use href="#wavelets" x="630"/>
+      <use href="#wavelets" x="945"/><use href="#wavelets" x="1260"/>
+    </g>
   </defs>
   <path fill="url(#sky)" d="M0 0H1400V400H0Z"/>
   <symbol id="cumulus" viewBox="-20 -33 340 140">
@@ -40,7 +44,7 @@
     <use xlink:href="#cloud" transform="translate(-5 42) scale(.54)"/>
   </symbol>
   <symbol overflow="visible" id="waves" viewBox="0 0 1400 204" preserveAspectRatio="none">
-    <path fill="url(#wavelets)" d="M-50 8H1450V230H-50Z"/>
+    <use href="#row" x="-35"/><use href="#row" x="-89" y="73"/><use href="#row" x="-16" y="146"/>
   </symbol>
   <use xlink:href="#cloud" transform="translate(445 233) scale(.55)" opacity=".8"/>
   <use xlink:href="#cloud" transform="translate(1280 221) scale(.94)"/>

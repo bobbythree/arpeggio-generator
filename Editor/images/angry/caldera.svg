@@ -29,7 +29,7 @@
     <path fill="#36102c" d="M34 122h22v22H34ZM167 50h20v20h-20ZM111 77h17v17h-17ZM252 97h26v26h-26Z"/>
   </symbol>
   <symbol id="eruption" viewBox="0 0 560 254" preserveAspectRatio="none">
-    <path fill="url(#fire)" d="M222 193L104 73 209 126 155 42 264 130 245 12 306 118 389 18 354 114 472 57 342 188Z"/>
+    <path fill="url(#fire) #ff972e" d="M222 193L104 73 209 126 155 42 264 130 245 12 306 118 389 18 354 114 472 57 342 188Z"/>
     <path fill="#fff195" d="M242 180L187 119 258 153 279 86 300 150 384 103 327 183Z"/>
     <path fill="#47102d" d="M0 251L213 163 274 175 352 161 560 253 348 233 266 252 220 227Z"/>
     <path fill="#ff6924" d="M37 243L213 162 274 175 351 161 515 236 367 185 399 225 325 183 280 235 290 187 254 192 228 216 219 177Z"/>
@@ -48,7 +48,7 @@
     <path fill="#230c25" d="M0 152L85 178 198 158 273 188 400 219H0Z"/>
   </symbol>
   <symbol id="flames" viewBox="0 0 380 192" preserveAspectRatio="none">
-    <g fill="url(#fire)">
+    <g fill="url(#fire) #ff972e">
       <use href="#flame" transform="translate(19 75) scale(.58)"/>
       <use href="#flame" transform="translate(85 28) scale(.86)"/>
       <use href="#flame" transform="translate(176)"/>

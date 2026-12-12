@@ -66,7 +66,7 @@
     <path fill="#ffdb72" d="M261 107h23v23h-23zM304 107h23v23h-23zM167 67h23v23h-23z"/>
   </symbol>
   <symbol id="stream" viewBox="0 0 532 198" preserveAspectRatio="none">
-    <path fill="url(#water)" d="M226 0C497 42 103 55 352 88Q567 128 484 198H0C104 130 416 137 275 103C34 55 461 52 226 0Z"/>
+    <path fill="url(#water) #ffcc7d" d="M226 0C497 42 103 55 352 88Q567 128 484 198H0C104 130 416 137 275 103C34 55 461 52 226 0Z"/>
     <path fill="#fff398" d="M92 181L365 168 221 184ZM256 150L486 148 332 154ZM245 88L318 87 291 91Z"/>
   </symbol>
   <symbol id="poppies" viewBox="0 0 420 180" preserveAspectRatio="none">
