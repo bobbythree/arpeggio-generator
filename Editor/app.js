@@ -15,6 +15,7 @@ const app = new PIXI.Application({
 scene.append(app.view);
 const background = createBackground(app, audio.steps);
 const sprites = [];
+const artwork = new Map();
 let mood;
 let parts;
 let selected;
@@ -107,6 +108,26 @@ function setTempo(value) {
     audio.setTempo(tempo);
 }
 
+function loadArtwork(image, { image: print, fallbackImage }, src = print) {
+    image.onerror = src === fallbackImage ? null : () => {
+        image.onerror = null;
+        image.src = fallbackImage;
+    };
+    image.src = src;
+}
+
+// Keep the tray image for the Pixi texture, even if a print fails to load.
+function soundImage(key, object) {
+    if (!artwork.has(key)) {
+        const image = new Image();
+        image.draggable = false;
+        image.alt = '';
+        loadArtwork(image, object);
+        artwork.set(key, image);
+    }
+    return artwork.get(key);
+}
+
 function loadScene(name) {
     clearScene();
     scene.dataset.mood = name;
@@ -138,11 +159,7 @@ function loadScene(name) {
     for (const [key, object] of parts) {
         const button = document.createElement('button');
         button.dataset.name = key;
-        const image = new Image();
-        image.src = object.image;
-        image.draggable = false;
-        image.alt = '';
-        button.append(image, title(key));
+        button.append(soundImage(key, object), title(key));
         button.title = `Add ${title(key)} · ${synthLabels[object.synthName]}`;
         button.addEventListener('click', event => {
             if (event.detail === 0) addSound(key, tapPosition());
@@ -187,7 +204,8 @@ function tapPosition() {
 
 function addSound(name, pos, arranged = false) {
     const object = arpObjects[name];
-    const sprite = PIXI.Sprite.from(object.image);
+    const image = artwork.get(name);
+    const sprite = new PIXI.Sprite();
     sprite.anchor.set(0.5);
     sprite.name = name;
     sprite.pos = pos;
@@ -195,10 +213,16 @@ function addSound(name, pos, arranged = false) {
     sprite.pulse = 0;
     sprites.push(sprite);
     app.stage.addChild(sprite);
-    if (!sprite.texture.valid) sprite.texture.once('update', () => {
-        if (!sprite.destroyed) layout(sprite);
-    });
-    layout(sprite);
+    function showImage() {
+        if (sprite.destroyed) return;
+        sprite.texture = PIXI.Texture.from(image);
+        layout(sprite);
+    }
+    if (image.complete && image.naturalWidth) showImage();
+    else {
+        layout(sprite);
+        image.addEventListener('load', showImage, { once: true });
+    }
     applyZone(sprite, !arranged);
     if (!arranged) {
         select(sprite);
@@ -223,6 +247,8 @@ function sizeSprite(sprite) {
 function layout(sprite) {
     sprite.position.set(sprite.pos.x * app.screen.width / 100, sprite.pos.y * app.screen.height / 100);
     sizeSprite(sprite);
+    // containsPoint can run after a drop but before Pixi renders the new position.
+    sprite.updateTransform();
 }
 
 // The dock can change height without a window resize, especially after loading icons.
@@ -288,7 +314,7 @@ ghost.id = 'ghost';
 const cancelPalette = enableDrag(byId('sounds'), {
     pick: event => event.target.closest('button')?.dataset.name,
     begin(name) {
-        ghost.src = arpObjects[name].image;
+        loadArtwork(ghost, arpObjects[name], artwork.get(name).getAttribute('src'));
         document.body.append(ghost);
     },
     move(name, event) {
@@ -393,15 +419,31 @@ byId('rotate').onclick = () => selected.rotation += Math.PI / 8;
 byId('remove').onclick = removeSound;
 byId('synth').onchange = event => audio.setSynth(selected.arp, event.target.value);
 
+const guide = byId('guide');
+function showHelp() {
+    guide.showModal();
+    guide.scrollTop = 0;
+}
+byId('help').onclick = showHelp;
+guide.onclick = event => {
+    if (event.target === guide) guide.close();
+};
+
 window.addEventListener('keydown', event => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.target.matches('select')) return;
-    if (event.key === 'd') byId('zones').click();
+    if (guide.open || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === '?' && !event.repeat) {
+        event.preventDefault();
+        showHelp();
+        return;
+    }
+    if (event.target.matches('select')) return;
+    if (event.key.toLowerCase() === 'd') byId('zones').click();
     if (event.code === 'Space' && !event.target.matches('button') && !event.repeat) togglePlay();
     if (!selected) return;
     if (event.key === '+' || event.key === '=') scale(0.1);
     if (event.key === '-') scale(-0.1);
     if (event.key === 'Delete' || event.key === 'Backspace') removeSound();
-    if (event.key === 's') {
+    if (event.key.toLowerCase() === 's') {
         const synth = byId('synth');
         synth.selectedIndex = (synth.selectedIndex + 1) % synth.length;
         audio.setSynth(selected.arp, synth.value);

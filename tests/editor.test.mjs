@@ -33,6 +33,7 @@ test('each mood has four distinct parts with playable voicings, rhythms and plac
             }
             assert.ok(audio.synthNames.includes(sound.synthName));
             assert.ok(assetExists(sound.image));
+            assert.ok(assetExists(sound.fallbackImage));
         }
     }
 });

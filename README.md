@@ -6,6 +6,8 @@ Build a four-bar loop by placing sounds in a scene. Each mood has its own tempo,
 
 From the repository root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the editor](http://127.0.0.1:8000/Editor/). The [original keyboard demo](http://127.0.0.1:8000/) is still available. The editor loads Tone.js, PixiJS and Pixi filters from CDNs and requires WebGL. Use localhost or HTTPS for AudioWorklet support.
 
+Press `?` or tap the **?** button for the controls and shortcuts. Press Escape or tap **×** to return to your loop. Playback continues while help is open.
+
 1. Choose a mood and press **Play full loop** or the play button on an empty scene. The four parts start together in a suggested arrangement. The highlighted chord and eight beat lights show where you are in the phrase.
 2. To start with one part, tap a sound, drag it into the landscape, or tap a landmark. An empty landmark adds its assigned sound. An occupied one selects the existing layer. You can also Tab to a landmark and press Enter or Space.
 3. Move a sound to change its effect and restart its rhythm on the next available eighth note. Every layer follows the same chord changes. A drop outside the zones plays dry. Pause to edit silently.
@@ -26,6 +28,8 @@ Each attack animates the sound and its landmark. Longer notes leave longer trail
 | Spooky | 85 | Cdim7 · E♭dim7 · D♭aug · G7♭9 | Tap the eclipse to light the lantern. Add the castle’s low pulse beneath the orbiting wisps. |
 
 ## Editing and verification
+
+- The tray, drag preview and canvas share the paper cutouts in `Editor/images/prints/`. Each part lists its original artwork as a fallback if the print fails to load.
 
 - Each mood SVG contains the base landscape and a named `<symbol>` per playable landmark. In `Editor/data/scenes.js`, use `zone(symbolId, effect, x, y, width, height, motion)`. Coordinates are percentages measured from the top left. The symbol, guide and hit test share the same bounds. Keep zones separate, use each effect once per mood and leave the center dry.
 - Include a fallback color for gradient fills inside symbols and their shared shapes, e.g. `fill="url(#foam) #ecfbff"`. Check the result visually in WebKit. A missing fill can still pass geometry checks.

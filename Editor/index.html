@@ -4,13 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Arpeggio · Mood loop studio</title>
-    <link rel="icon" href="./images/happy/happy-sun.png">
+    <link rel="icon" href="./images/prints/sun.webp">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.1.3/Tone.js" integrity="sha512-l/S587UA2X7JyCkDqZiEX+4OC6Hp8FC0PE1MFi3+KFLk3n1lxQAtSq8YTZ4ig2YFpJal2Jhz3H3iIFyv3KScFA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
     <header>
-        <h1><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 16v5M10 9v18M17 4v28M24 10v16M31 15v6"/></svg>Arpeggio</h1>
+        <h1>
+            <svg viewBox="0 0 54 54" aria-hidden="true">
+                <path fill="#fb4825" d="M24 1l6 12L41 3l-3 14 15-2-12 11 12 6-14 3 5 15-14-9-7 13-2-14L6 49l6-15L0 29l13-7L3 10l15 5z"/>
+                <path fill="#17151b" d="M6 29Q22 9 47 24Q31 45 6 29"/>
+                <ellipse transform="rotate(-16 27 27)" cx="27" cy="27" rx="10" ry="8" fill="#fff2cd"/>
+                <circle cx="29" cy="26" r="5" fill="#151312"/>
+            </svg>
+            <img src="./images/wordmark.svg" alt="Arpeggio">
+        </h1>
         <label class="mood"><span>Mood</span><select id="scene-selector" aria-label="Mood"></select></label>
         <div class="transport">
             <button id="play" aria-label="Play" title="Play or pause (space)">
@@ -26,12 +34,15 @@
                 <button id="faster" aria-label="Increase tempo">+</button>
             </div>
         </div>
-        <button id="zones" aria-pressed="true" title="Show or hide effect zones (D)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Zones
-        </button>
-        <button id="clear" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Clear
-        </button>
+        <div class="tools">
+            <button id="zones" aria-pressed="true" title="Show or hide effect zones (D)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Zones
+            </button>
+            <button id="clear" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Clear
+            </button>
+            <button id="help" aria-label="Help" aria-haspopup="dialog" title="Help (?)">?</button>
+        </div>
     </header>
     <main id="scene" aria-label="Loop scene">
         <div id="landscape" class="guides"></div>
@@ -42,11 +53,15 @@
         <div class="library">
             <h2>Sounds</h2>
             <p>Drag or tap to add</p>
+            <svg viewBox="0 0 120 28" aria-hidden="true"><path d="M4 4Q53 38 114 9M94 5l22 3-12 15"/></svg>
         </div>
         <div id="sounds"></div>
         <div class="details">
             <div id="hint">
-                <button id="arrange">Play full loop</button>
+                <button id="arrange">
+                    <svg viewBox="0 0 32 26" aria-hidden="true"><path d="M1 12 1 16 5 16 5 11ZM8 6 8 21 12 20 12 5ZM15 1 16 25 20 24 19 0ZM22 6 23 20 26 21 27 7ZM29 11 29 16 32 16 32 10Z"/></svg>
+                    Play full loop
+                </button>
                 <p>Tap a landmark to add a sound.</p>
             </div>
             <div id="controls" hidden>
@@ -68,6 +83,31 @@
             </div>
         </div>
     </footer>
+    <dialog id="guide" aria-labelledby="guide-title">
+        <article>
+            <form method="dialog"><button aria-label="Close help" autofocus>×</button></form>
+            <h2 id="guide-title">How to play</h2>
+            <p>Pick a mood. Hit <b>Play full loop</b> to hear all four parts, or start with a single sound.</p>
+            <h3>Build a loop</h3>
+            <p>Tap a sound or drag it onto the scene. Tap an empty landmark to add its sound. Tap an occupied one to select its layer.</p>
+            <p>Drop a sound into a zone to apply its effect. Drop outside to play it dry. Moving it restarts its rhythm on the next eighth note.</p>
+            <dl>
+                <dt><kbd>Space</kbd></dt><dd>Play or pause the loop</dd>
+                <dt><kbd>D</kbd></dt><dd>Show or hide the zone guides</dd>
+                <dt><kbd>Tab</kbd> <kbd>Enter</kbd></dt><dd>Focus and activate a control or landmark</dd>
+            </dl>
+            <h3>Edit a selected sound</h3>
+            <p>Tap a sound in the scene to show its controls. Use the buttons or these shortcuts.</p>
+            <dl>
+                <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Change size and volume together</dd>
+                <dt><kbd>S</kbd></dt><dd>Cycle instruments</dd>
+                <dt><kbd>Wheel</kbd></dt><dd>Rotate the sound under the pointer</dd>
+                <dt><kbd>Del</kbd> / <kbd>Backspace</kbd></dt><dd>Remove the sound</dd>
+            </dl>
+            <p class="note">Use − and + beside BPM to change tempo. Clear or a new mood removes all sounds.</p>
+            <p class="exit"><kbd>?</kbd> Help &nbsp; <kbd>Esc</kbd> Close</p>
+        </article>
+    </dialog>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.0/pixi.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pixi-filters@5.3.0/dist/browser/pixi-filters.min.js"></script>
     <script type="module" src="app.js"></script>
