@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { arpObjects } from '../Editor/data/arpObjects.js';
 import { moods } from '../Editor/data/moods-chords.js';
 import { effectAt, scenes } from '../Editor/data/scenes.js';
@@ -18,6 +18,26 @@ test('each sound has a playable chord, image and instrument in its mood', () => 
             assert.ok(intervals.length > 0 && intervals.length <= audio.steps);
             assert.ok(audio.synthNames.includes(sound.synthName));
             assert.ok(assetExists(sound.image));
+        }
+    }
+});
+
+test('every effect has its own landmark with an unambiguous drop target', () => {
+    const effects = ['bitCrusher', 'chorus', 'delay', 'distortion', 'phaser', 'reverb', 'vibrato'];
+    for (const [mood, { effectors, backgroundImage }] of Object.entries(scenes)) {
+        const art = readFileSync(new URL('../Editor/' + backgroundImage, import.meta.url), 'utf8');
+        assert.deepEqual(effectors.map(area => area.effect).sort(),
+            mood === 'happy' ? ['chorus', 'delay', 'phaser'] : effects);
+        assert.equal(new Set(effectors.map(area => area.landmark)).size, effectors.length);
+        for (const [index, area] of effectors.entries()) {
+            const { landmark, x, y, width, height } = area;
+            assert.match(art, new RegExp(`<symbol [^>]*id="${landmark}"`));
+            assert.ok(width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= 100 && y + height <= 100);
+            for (const other of effectors.slice(index + 1)) {
+                assert.ok(x + width < other.x || other.x + other.width < x ||
+                    y + height < other.y || other.y + other.height < y,
+                `${mood} overlaps ${landmark} and ${other.landmark}`);
+            }
         }
     }
 });

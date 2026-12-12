@@ -1,7 +1,7 @@
 import { scenes, effectAt } from './data/scenes.js';
 import { arpObjects } from './data/arpObjects.js';
 import * as audio from './audio/arpeggiator.js';
-import { showScene, addParticles, highlight, updateFilter, effectLabels } from './utils/background.js';
+import { createBackground, highlight, updateFilter, effectLabels } from './utils/background.js';
 import { enableDrag } from './utils/drag.js';
 
 const byId = id => document.getElementById(id);
@@ -12,7 +12,7 @@ const app = new PIXI.Application({
     resolution: Math.min(devicePixelRatio, 2),
 });
 scene.append(app.view);
-const changeParticles = addParticles(app);
+const background = createBackground(app, audio.steps);
 const sprites = [];
 let mood;
 let selected;
@@ -35,12 +35,15 @@ for (const name of audio.synthNames) byId('synth').add(new Option(synthLabels[na
 for (let i = 0; i < audio.steps; i++) byId('beats').append(document.createElement('i'));
 
 function drawStep(step) {
+    const sounding = new Set();
     [...byId('beats').children].forEach((beat, i) => beat.classList.toggle('current', i === step));
     for (const sprite of sprites) {
         if (step >= 0 && !sprite.arp.dragging && audio.noteAt(sprite.arp, step) !== undefined) {
             sprite.pulse = 1;
+            sounding.add(sprite.effect);
         }
     }
+    background.drawStep(step, sounding);
 }
 
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -97,8 +100,7 @@ function loadScene(name) {
     clearScene();
     scene.dataset.mood = name;
     mood = scenes[name];
-    showScene(mood);
-    changeParticles(mood);
+    background.show(mood);
     byId('sounds').replaceChildren();
     for (const [key, object] of Object.entries(arpObjects)) {
         if (object.mood !== name) continue;
@@ -316,8 +318,8 @@ byId('clear').onclick = clearScene;
 byId('slower').onclick = () => setTempo(tempo - 5);
 byId('faster').onclick = () => setTempo(tempo + 5);
 byId('zones').onclick = () => {
-    byId('guides').hidden = !byId('guides').hidden;
-    byId('zones').setAttribute('aria-pressed', String(!byId('guides').hidden));
+    const visible = byId('landscape').classList.toggle('guides');
+    byId('zones').setAttribute('aria-pressed', String(visible));
 };
 byId('smaller').onclick = () => scale(-0.1);
 byId('larger').onclick = () => scale(0.1);

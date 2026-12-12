@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#120f35"/><stop offset=".45" stop-color="#5b3693"/>
+      <stop offset=".72" stop-color="#ef77a2"/><stop offset="1" stop-color="#331c4d"/>
+    </linearGradient>
+    <linearGradient id="spirit" x2="0" y2="1">
+      <stop stop-color="#effffd"/><stop offset="1" stop-color="#81e6ef" stop-opacity=".36"/>
+    </linearGradient>
+    <pattern id="stars" width="267" height="160" patternUnits="userSpaceOnUse">
+      <path fill="#ffccaa" d="M56 45l2 8 7 1-7 2-2 8-2-8-7-2 7-1Z"/>
+      <circle fill="#bda2ff" cx="143" cy="104" r="2"/><circle fill="#f5c6cb" cx="224" cy="33" r="1.7"/>
+    </pattern>
+    <path id="fir" d="M0 0L-25 85-13 75-43 132-20 120-58 190H58L20 120 43 132 13 75 25 85Z"/>
+    <path id="bat" fill="#100d27" d="M0 9Q23-2 56 23L63 12 67 19 75 19 79 12 86 23Q110-2 142 9Q111 17 122 38Q91 27 96 48Q79 40 71 62Q61 40 46 48Q50 28 20 38Q30 18 0 9Z"/>
+    <g id="tower">
+      <path fill="#1a1038" d="M-38 0H38V147H-38Z"/>
+      <path fill="#100c26" d="M-54 6L0-94 54 6Z"/>
+      <path fill="#ffb65f" d="M-19 50V30Q-11 8-3 30V50ZM6 50V30Q14 8 22 30V50ZM-9 97V75Q0 54 9 75V97Z"/>
+    </g>
+    <g id="grave">
+      <path fill="#624c8c" d="M-56 0V-112C-56-184 56-184 56-112V0Z"/>
+      <path fill="#372859" d="M-47 0V-107C-47-173 56-173 56-107V0Z"/>
+      <path fill="#150e2b" d="M-3-118H12V-95H31V-81H12V-42H-3V-81H-22V-95H-3Z"/>
+    </g>
+    <g id="wisp">
+      <circle r="49" fill="#44eedf" opacity=".13"/>
+      <path fill="#62ffda" d="M0 38Q-37 32-24-16L-12 1Q6-17-2-52Q71 26 0 38Z"/>
+      <path fill="#ecffd1" d="M0 29Q-17 24 1-11Q21 27 0 29Z"/>
+    </g>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0H1400V600H0Z"/>
+  <path fill="url(#stars)" d="M0 0H1400V320H0Z"/>
+  <path fill="#8f65c0" opacity=".48" d="M0 112Q255 213 670 226L0 185ZM1400 132L715 249 1400 194Z"/>
+  <path fill="#4d2a7d" d="M0 180L140 223 480 355 592 347 721 376 895 292 1085 251 1400 236V600H0Z"/>
+  <g fill="#29184f">
+    <use href="#fir" transform="translate(12 114) scale(1.77)"/><use href="#fir" transform="translate(110 194) scale(1.2)"/>
+    <use href="#fir" transform="translate(263 243)"/><use href="#fir" transform="translate(353 276) scale(.85)"/>
+    <use href="#fir" transform="translate(462 317) scale(.61)"/><use href="#fir" transform="translate(883 272) scale(.96)"/>
+    <use href="#fir" transform="translate(941 236)"/><use href="#fir" transform="translate(1360 87) scale(1.8)"/>
+  </g>
+  <path fill="#241846" d="M0 281Q271 375 482 411Q811 471 1132 361L1400 318V600H0Z"/>
+  <path fill="#17102e" d="M0 386Q369 539 742 470T1400 415V600H0Z"/>
+  <path fill="#825297" opacity=".36" d="M0 433Q497 510 954 441T1400 436L1400 469Q1022 446 697 489T0 500Z"/>
+  <symbol id="ghost" viewBox="0 0 240 234">
+    <path fill="url(#spirit)" d="M29 191Q57 168 51 118C41 26 190 7 192 110Q182 167 222 213L167 190 137 222 101 188 69 210 64 187Z"/>
+    <g fill="#30255d">
+      <ellipse cx="97" cy="105" rx="10" ry="18"/><ellipse cx="151" cy="105" rx="10" ry="18"/>
+      <ellipse cx="125" cy="146" rx="14" ry="21"/>
+    </g>
+  </symbol>
+  <symbol id="eclipse" viewBox="0 0 200 186">
+    <circle cx="100" cy="103" r="82" fill="#ff948c" opacity=".26"/>
+    <path fill="#ffcc86" d="M114 36A68 68 0 1 0 166 120A56 56 0 0 1 114 36Z"/>
+    <path fill="#fff2b2" d="M139 46L144 67 166 73 144 77 139 99 135 77 113 73 135 67Z"/>
+  </symbol>
+  <symbol id="bats" viewBox="0 0 380 144">
+    <use href="#bat" transform="translate(0 49) rotate(10)"/>
+    <use href="#bat" transform="translate(242 56) rotate(-18) scale(.84)"/>
+    <use href="#bat" transform="translate(171 102) rotate(-12) scale(.62)"/>
+  </symbol>
+  <symbol id="graves" viewBox="0 0 430 264" preserveAspectRatio="xMidYMax meet">
+    <use href="#grave" transform="translate(88 202) rotate(-11) scale(.83)"/>
+    <use href="#grave" transform="translate(204 233) rotate(5) scale(1.19)"/>
+    <use href="#grave" transform="translate(334 220) rotate(13) scale(.7)"/>
+    <path fill="#120e28" d="M0 188Q134 161 430 240L333 249 112 237Z"/>
+  </symbol>
+  <symbol id="castle" viewBox="0 0 440 246" preserveAspectRatio="xMidYMax meet">
+    <use href="#tower" transform="translate(245 116)"/>
+    <use href="#tower" transform="translate(320 126) scale(.76)"/>
+    <use href="#tower" transform="translate(119 147) scale(.67)"/>
+    <path fill="#110d26" d="M93 235V169H134V182H161V162H194V182H260V166H293V182H333V163H356V239Z"/>
+    <path fill="#e96872" d="M196 244V212Q217 176 240 212V244Z"/>
+    <path fill="#110d26" d="M0 246Q170 190 440 237V246Z"/>
+  </symbol>
+  <symbol id="cauldron" viewBox="0 0 320 228">
+    <ellipse cx="160" cy="208" rx="158" ry="14" fill="#110c24"/>
+    <path fill="#0d0b23" d="M54 110Q8 215 160 215T266 110Z"/>
+    <path fill="#3c2860" d="M60 122Q195 165 257 128Q230 190 150 186Q73 177 60 122"/>
+    <ellipse cx="160" cy="110" rx="129" ry="33" fill="#120d27"/>
+    <g fill="#8cff9f">
+      <ellipse cx="160" cy="110" rx="114" ry="23"/>
+      <circle cx="105" cy="79" r="13"/><circle cx="168" cy="58" r="8"/><circle cx="208" cy="87" r="20"/>
+      <path d="M83 110Q67 153 83 164Q98 161 92 115Z"/>
+    </g>
+    <ellipse cx="168" cy="108" rx="64" ry="11" fill="#dbff9c"/>
+  </symbol>
+  <symbol id="wisps" viewBox="0 0 410 168">
+    <use href="#wisp" transform="translate(76 109) scale(.78)"/><use href="#wisp" transform="translate(201 90)"/>
+    <use href="#wisp" transform="translate(321 107) scale(.65)"/>
+  </symbol>
+</svg>

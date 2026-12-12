@@ -26,14 +26,22 @@
       <path fill="#157678" d="M50 -127Q0 -117 -34 -73Q-28 -125 29 -133Q-20 -147 -54 -125Q-6 -178 44 -145Q40 -182 7 -210Q61 -197 60 -151Q90 -198 148 -172Q104 -175 74 -138Q142 -154 166 -102Q107 -133 78 -121Q114 -105 112 -61Q90 -97 50 -127"/>
       <path fill="#31ab87" d="M48 -137Q1 -157 -54 -125Q-6 -178 48 -137M60 -142Q90 -198 148 -172Q104 -180 60 -142M65 -127Q128 -163 166 -102Q130 -134 65 -127"/>
     </g>
-    <pattern id="waves" width="315" height="73" patternUnits="userSpaceOnUse">
+    <pattern id="wavelets" width="315" height="73" patternUnits="userSpaceOnUse">
       <path fill="#c3fff6" opacity=".57" d="M8 20Q44 15 132 20Q76 24 8 20M146 15L199 13L185 17ZM205 54Q249 49 305 54Q246 58 205 54M30 63L79 61L64 65Z"/>
       <path fill="#125ead" opacity=".19" d="M65 42Q154 33 218 42Q143 49 65 42M264 28L310 30L287 34Z"/>
     </pattern>
   </defs>
   <path fill="url(#sky)" d="M0 0H1400V400H0Z"/>
-  <use xlink:href="#cloud" transform="translate(150 115) scale(1.12)"/>
-  <use xlink:href="#cloud" transform="translate(944 97) scale(1.23)"/>
+  <symbol id="cumulus" viewBox="-20 -33 340 140">
+    <use xlink:href="#cloud"/>
+  </symbol>
+  <symbol id="cloudbank" viewBox="-24 -33 340 140">
+    <use xlink:href="#cloud" transform="translate(300 0) scale(-1 1)"/>
+    <use xlink:href="#cloud" transform="translate(-5 42) scale(.54)"/>
+  </symbol>
+  <symbol overflow="visible" id="waves" viewBox="0 0 1400 204" preserveAspectRatio="none">
+    <path fill="url(#wavelets)" d="M-50 8H1450V230H-50Z"/>
+  </symbol>
   <use xlink:href="#cloud" transform="translate(445 233) scale(.55)" opacity=".8"/>
   <use xlink:href="#cloud" transform="translate(1280 221) scale(.94)"/>
   <use xlink:href="#cloud" transform="translate(-112 177) scale(.8)"/>
@@ -45,7 +53,6 @@
   <path fill="#3aa1b9" d="M0 334Q141 310 345 396H0ZM1014 396Q1160 373 1234 331L1400 330V398Z"/>
   <path fill="url(#sea)" d="M0 396H1400V600H0Z"/>
   <path fill="#a5ffff" opacity=".5" d="M0 397Q617 405 1400 397V402L657 411L0 401Z"/>
-  <path fill="url(#waves)" d="M0 402H1400V600H0Z"/>
   <use xlink:href="#isle" transform="translate(865 377) scale(.6)"/>
   <use xlink:href="#palm" transform="translate(90 390) scale(.83)"/>
   <use xlink:href="#palm" transform="translate(52 392) scale(-.59 .59)"/>

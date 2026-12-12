@@ -40,7 +40,7 @@ button:hover:enabled, select:hover { background: #2e4060; border-color: #5b7397;
 button:disabled { opacity: 0.5; cursor: default; }
 button:active:enabled { transform: translateY(1px); }
 :focus-visible { outline: 3px solid #ffcf6d; outline-offset: 2px; }
-svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(header, footer) svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 header, footer, h1, .mood, .tempo, .transport, #beats, #sounds, .row {
     display: flex;
     align-items: center;
@@ -77,42 +77,81 @@ select { color: white; padding: 0 10px; }
 #zones[aria-pressed=true] { color: var(--mint); background: #183846; border-color: #347a77; }
 
 #scene { position: relative; overflow: hidden; background: #74cef3 center / 100% 100%; }
-canvas, #guides { position: absolute; inset: 0; touch-action: none; }
-.zone {
+canvas, #landscape { position: absolute; inset: 0; touch-action: none; }
+#landscape { pointer-events: none; }
+.zone { position: absolute; }
+.zone svg { width: 100%; height: 100%; overflow: visible; }
+.zone use { transform-origin: center; }
+.zone[data-effect=chorus] { --accent: #ffda71; }
+.zone[data-effect=delay] { --accent: #dfa6ff; }
+.zone[data-effect=phaser] { --accent: var(--mint); }
+.zone[data-effect=distortion] { --accent: #ff8a75; }
+.zone[data-effect=vibrato] { --accent: #ffa0ce; }
+.zone[data-effect=reverb] { --accent: #79caff; }
+.zone[data-effect=bitCrusher] { --accent: #c8ef87; }
+.guides .zone::after {
+    content: '';
     position: absolute;
-    display: flex;
-    justify-content: center;
-    border: 2px dashed #ffffffa6;
-    background: #ffffff10;
-    border-radius: clamp(14px, 2vw, 32px);
-    transition: background 150ms;
+    inset: 0;
+    border: 1px dashed #ffffff70;
+    border-radius: clamp(12px, 2vw, 26px);
 }
-#scene[data-mood=happy] .zone[data-effect=phaser] { border-width: 2px 0 0; border-radius: 0; }
+.guides .zone.active::after { background: #ffffff19; border: 2px solid #ffffffe0; }
 .zone span {
-    display: flex;
-    gap: 8px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    gap: 7px;
     align-items: center;
-    align-self: flex-start;
-    margin-top: 12px;
-    padding: 7px 13px;
+    margin-top: 6px;
+    padding: 5px 11px;
     border-radius: 24px;
-    background: #112b49de;
+    background: #0f1b35da;
     color: white;
     font-weight: 600;
-    font-size: 13px;
-    box-shadow: 0 2px 6px #0d375722;
+    font-size: 12px;
+    box-shadow: 0 2px 6px #0d173722;
 }
+.guides .zone span { display: flex; }
 .zone span::before {
     content: '';
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #ffda71;
+    background: var(--accent);
 }
-.zone:nth-child(even) span::before { background: #dfa6ff; }
-.zone:nth-child(3n) span::before { background: var(--mint); }
-.zone.active { background: #ffffff35; border-color: white; }
-.zone.active span { background: var(--panel); }
+.zone.active span { background: var(--panel); box-shadow: 0 0 0 2px var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .drift { animation: drift 9s ease-in-out infinite alternate; }
+    .float { animation: float 4s ease-in-out infinite alternate; }
+    .tide { animation: tide 5s ease-in-out infinite alternate; }
+    .fall { animation: fall 1.8s ease-in-out infinite alternate; }
+    .rise { animation: fall 3s ease-in-out infinite alternate-reverse; }
+    .glow { animation: glow 3s ease-in-out infinite alternate; }
+    .beacon { animation: glow 1.8s ease-in-out infinite alternate; }
+    .breathe { animation: breathe 5s ease-in-out infinite alternate; }
+    .sway { transform-origin: bottom; animation: sway 4s ease-in-out infinite alternate; }
+    .swing { transform-origin: top; animation: swing 2s ease-in-out infinite alternate; }
+    .flicker { transform-origin: bottom; animation: flicker 1.2s ease-in-out infinite alternate; }
+    .zone:nth-child(even) svg { animation-delay: -2.8s; }
+}
+@keyframes drift { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+@keyframes float { from { transform: translateY(-4%); } to { transform: translateY(5%); } }
+@keyframes tide { from { transform: translate(-2%, -1%); } to { transform: translate(2%, 3%); } }
+@keyframes fall {
+    from { transform: translate(3%, -10%); opacity: .46; }
+    35%, 65% { opacity: 1; }
+    to { transform: translate(-3%, 10%); opacity: .46; }
+}
+@keyframes glow { to { filter: brightness(1.35); } }
+@keyframes breathe { to { transform: scale(1.09); } }
+@keyframes sway { from { transform: skewX(-2deg); } to { transform: skewX(2deg); } }
+@keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes flicker { 35% { transform: scaleY(.86) skewX(-3deg); } to { transform: scaleY(1.05); } }
+
 #ring, #ghost {
     position: absolute;
     pointer-events: none;
