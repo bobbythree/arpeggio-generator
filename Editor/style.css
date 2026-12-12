@@ -274,6 +274,7 @@ footer p { margin-top: 8px; font: bold 13px/1.35 var(--mono); }
 #guide {
     width: min(540px, 92vw);
     max-height: 94dvh;
+    overflow-y: auto;
     padding: 0;
     background: var(--paper);
     color: var(--ink);

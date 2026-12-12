@@ -108,16 +108,21 @@ function setTempo(value) {
     audio.setTempo(tempo);
 }
 
-// Share a decoded image between the tray, drag preview and Pixi texture.
+function loadArtwork(image, { image: print, fallbackImage }, src = print) {
+    image.onerror = src === fallbackImage ? null : () => {
+        image.onerror = null;
+        image.src = fallbackImage;
+    };
+    image.src = src;
+}
+
+// Keep the tray image for the Pixi texture, even if a print fails to load.
 function soundImage(key, object) {
     if (!artwork.has(key)) {
         const image = new Image();
         image.draggable = false;
         image.alt = '';
-        image.addEventListener('error', () => {
-            image.src = object.fallbackImage;
-        }, { once: true });
-        image.src = object.image;
+        loadArtwork(image, object);
         artwork.set(key, image);
     }
     return artwork.get(key);
@@ -309,7 +314,7 @@ ghost.id = 'ghost';
 const cancelPalette = enableDrag(byId('sounds'), {
     pick: event => event.target.closest('button')?.dataset.name,
     begin(name) {
-        ghost.src = artwork.get(name).src;
+        loadArtwork(ghost, arpObjects[name], artwork.get(name).getAttribute('src'));
         document.body.append(ghost);
     },
     move(name, event) {

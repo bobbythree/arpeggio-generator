@@ -90,6 +90,12 @@ async page => {
     await page.click('[data-name=lotus]');
     await page.setViewportSize({ width: 360, height: 680 });
     await page.waitForFunction(() => document.querySelector('canvas').clientWidth === 360);
+    await page.click('#help');
+    await page.locator('#guide .exit').scrollIntoViewIfNeeded();
+    check(await page.locator('#guide').evaluate(el =>
+        el.querySelector('.exit').getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom),
+        'Last help shortcut is inaccessible');
+    await page.keyboard.press('Escape');
     check(await page.inputValue('#scene-selector') === 'serene', 'Mood reset on resize');
     await page.mouse.click(...await center('canvas'));
     await selection('Lotus · Dry');
@@ -154,14 +160,29 @@ async page => {
     await page.emulateMedia({ reducedMotion: null });
     await page.evaluate(() => window.probe.dispose());
 
-    // Simulate a missing print on a fresh visit, before the tray has cached Ember.
-    await page.route('**/prints/ember.webp', route => route.abort());
+    // Start dragging before the print fails, so the tray and preview both need to recover.
+    let failPrint;
+    const pending = new Promise(resolve => { failPrint = resolve; });
+    await page.route('**/prints/ember.webp', async route => {
+        await pending;
+        await route.abort();
+    });
     await page.reload();
     await page.selectOption('#scene-selector', 'angry');
+    await page.mouse.move(...await center('[data-name=ember]'));
+    await page.mouse.down();
+    await page.mouse.move(...await center('canvas'), { steps: 8 });
+    await page.waitForSelector('#ghost');
+    failPrint();
     await page.waitForFunction(() => {
-        const icon = document.querySelector('[data-name=ember] img');
-        return icon?.src.endsWith('/angry/ember.webp') && icon.naturalWidth > 0;
+        return ['[data-name=ember] img', '#ghost'].every(selector => {
+            const image = document.querySelector(selector);
+            return image?.src.endsWith('/angry/ember.webp') && image.naturalWidth > 0;
+        });
     });
+    await page.mouse.up();
+    await selection('Ember · Dry');
+    await page.click('#clear');
     await checkEmber();
     await page.unroute('**/prints/ember.webp');
     check(!errors.length, errors.join('\n'));
